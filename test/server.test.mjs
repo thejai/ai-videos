@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { ROOT } from '../src/paths.mjs';
+
+test('website: login, status, settings, keys, delete', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reels-')), fake = http.createServer((q, r) => { const ok = q.headers['xi-api-key']?.startsWith('good'); r.writeHead(ok ? 200 : 401).end('{}'); }).listen(0, '127.0.0.1'); await new Promise(r => fake.once('listening', r));
+  const port = 4700 + process.pid % 200, env = { ...process.env, PORT: port, HOST: '0.0.0.0', APP_PASSWORD: 'geheim', DATA_DIR: dir, ELEVENLABS_BASE_URL: `http://127.0.0.1:${fake.address().port}` }; delete env.ELEVENLABS_API_KEY; delete env.ANTHROPIC_API_KEY;
+  fs.mkdirSync(path.join(dir, 'drafts')); fs.copyFileSync(path.join(ROOT, 'reels/fruit-ya-juice.json'), path.join(dir, 'drafts/mine.json'));
+  const p = spawn(process.execPath, [path.join(ROOT, 'src/server.mjs')], { env }); t.after(() => { p.kill(); fake.close(); fs.rmSync(dir, { recursive: true }); }); await new Promise((ok, no) => { p.stdout.once('data', ok); p.once('exit', () => no(new Error('server stopped'))); });
+  let cookie = ''; const call = async (u, b, h = {}) => { const r = await fetch(`http://127.0.0.1:${port}${u}`, { method: b ? 'POST' : 'GET', headers: { cookie, ...(b && { 'content-type': 'application/json' }), ...h }, body: b && JSON.stringify(b) }); return { code: r.status, set: r.headers.get('set-cookie'), j: await r.json().catch(() => null) }; };
+  assert.equal((await call('/health')).code, 200); assert.equal((await call('/')).code, 200);
+  for (const u of ['/api/state', '/api/reel?slug=mine', '/product/four-atoms-sugar-support/front.png', '/out/mine/x.mp4']) assert.equal((await call(u)).code, 401, u);
+  assert.equal((await call('/api/login', { password: 'x' })).code, 401); cookie = `reels=${Date.now() + 1e9}.${'0'.repeat(64)}`; assert.equal((await call('/api/state')).code, 401, 'made-up cookie'); cookie = '';
+  const ok = await call('/api/login', { password: 'geheim' }, { 'x-forwarded-proto': 'https' }); assert.match(ok.set, /HttpOnly.*Secure/); cookie = ok.set.split(';')[0];
+  let s = (await call('/api/state')).j; assert.equal(s.reels.length, 4); assert.deepEqual(s.keys, { claude: null, voice: null });
+  assert.equal((await call('/api/status', { slug: 'mine', status: 'posted' }, { origin: 'https://evil.example' })).code, 403);
+  await call('/api/status', { slug: 'mine', status: 'posted' }); assert.equal((await call('/api/status', { slug: 'mine', status: 'x' })).code, 400);
+  const S = { ...s.settings, handle: '@test' }; assert.equal((await call('/api/settings', S)).code, 200); assert.equal((await call('/api/settings', { ...S, disclaimer: 'kuch nahi' })).code, 400); assert.equal((await call('/api/settings', { ...S, voices: [{ name: 'a', id: '../x' }] })).code, 400);
+  assert.equal((await call('/api/keys', { voice: 'bad-key-1234567890-1234' })).code, 400); assert.equal((await call('/api/keys', { voice: 'good-key-1234567890-1234' })).code, 200);
+  s = await call('/api/state'); assert.equal(s.j.keys.voice, 'saved'); assert.equal(s.j.settings.handle, '@test'); assert.equal(s.j.reels.find(r => r.slug === 'mine').status, 'posted'); assert.doesNotMatch(JSON.stringify(s.j), /good-key/); assert.equal(fs.statSync(path.join(dir, 'keys.json')).mode & 0o777, 0o600);
+  await call('/api/keys', { voice: '' }); assert.equal((await call('/api/state')).j.keys.voice, null);
+  assert.equal((await call('/api/reel/delete', { slug: '../../package' })).code, 404); await call('/api/reel/delete', { slug: 'mine' }); await call('/api/reel/delete', { slug: 'fruit-ya-juice' }); assert.equal((await call('/api/state')).j.reels.length, 2); assert.ok(fs.existsSync(path.join(ROOT, 'reels/fruit-ya-juice.json')));
+  assert.equal((await call('/api/product/delete', { id: 'four-atoms-sugar-support' })).code, 404); assert.equal((await call('/constructor')).code, 404);
+  for (let i = 0; i < 10; i++) await call('/api/login', { password: 'x' }); assert.equal((await call('/api/login', { password: 'geheim' })).code, 429);
+});

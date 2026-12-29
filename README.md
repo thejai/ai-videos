@@ -7,13 +7,19 @@ Chahiye: [Node.js 22.21+](https://nodejs.org), Google Chrome aur [ffmpeg](https:
 
 ```bash
 npm install
-cp .env.example .env     # phir .env mein apni keys daalo
-npm start                # http://localhost:4600 kholo
+npm start                # http://localhost:4600 kholo, phir Settings mein keys daalo
 ```
 
 - **Claude key** (`ANTHROPIC_API_KEY`): nayi script, fact check aur ideas ke liye. Apne computer par key ki jagah `ant auth login` bhi chalega ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
 - **ElevenLabs key** (`ELEVENLABS_API_KEY`): voice ke liye. Ek reel mein lagbhag 700 se 900 letters lagte hain. Wahi script dobara, ya doosre look mein, banane par voice ka paisa dobara nahi lagta.
 - Keys kabhi chat ya GitHub mein mat daalo.
+
+## Website mein kya hai
+- **Home**: kitni reels, videos, kya chal raha hai aur kya fail hua
+- **Health reel / Product reel**: nayi reel banao
+- **Meri reels**: dhoondo, Draft / Ready / Posted lagao, script badlo, video banao, download ya delete karo
+- **Products**: ek baar padha hua product, dobara link ke bina
+- **Settings**: Claude aur ElevenLabs keys, page ka naam, disclaimer, voices
 
 ## Ek reel kaise banti hai
 1. Claude web par WHO, ICMR, NIH, journals jaise sources dhoondta aur padhta hai, phir script aur scenes likhta hai.
@@ -32,7 +38,7 @@ Reel ka order: problem (laal tag aur glow) → body mein kya hota hai → muft a
 - Bimari theek karne ke daave kabhi nahi aate. Baaki daave tabhi, jab tum tick karo ki proof hai.
 - Amazon, Flipkart jaisi sites program ko rok sakti hain. Tab details paste karo aur photo daalo.
 - Sabse achhi photo: poora pack, saamne se, safed ya transparent background.
-- Closing card aur disclaimer: `config.json` mein `productEnd` aur `productDisclaimer`.
+- Closing card: `config.json` mein `productEnd`.
 
 ## Looks
 `story` 3D cartoon · `xray` body x-ray · `info` infographic · `cinema` cinematic. Ek hi script charon mein chalti hai.
@@ -50,7 +56,8 @@ Sab kuch `out/<reel>/` mein aata hai: video, `script.txt` (sources ke saath) aur
 ## Kya kahan badlein
 | Kya | Kahan |
 |---|---|
-| Page ka naam, closing card, disclaimer, voices, ideas | `config.json` |
+| Page ka naam, disclaimer, voices | website ki Settings |
+| Closing card ke buttons, ideas | `config.json` |
 | Script likhne ke rules | `RULES.md` |
 | Characters, khaana, organs, jagah | `engine/things.js` |
 | Animation ke scenes | `engine/world.js` |
@@ -65,5 +72,10 @@ Voice `silent` sirf music deti hai. Muft test voice (Kokoro, Hindi, robot jaisi)
 Graphics card wale computer par `.env` mein `GPU=1` likho.
 
 ## Server par
-Page sirf isi computer par khulta hai. Bahar kholne ke liye `HOST` aur `APP_PASSWORD` dono chahiye, aur aage HTTPS.
-`Dockerfile` taiyaar hai (Railway jaisi jagah ke liye): variables `APP_PASSWORD`, `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` set karo aur `/data` par ek disk (volume) lagao, warna restart par reels chali jaayengi. Kam se kam 4 GB memory do.
+`Dockerfile` se chalta hai (Railway jaisi jagah). Chahiye:
+- `APP_PASSWORD`: website ka login. Iske bina server shuru nahi hota.
+- `/data` par ek disk (volume). Reels, products, settings aur keys yahin rehte hain. Iske bina restart par sab chala jaata hai.
+- Kam se kam 4 GB memory. Kam ho to `RENDER_TABS=1`.
+- Health check: `/health`
+
+Keys do tarah se: server ke variables `ANTHROPIC_API_KEY` aur `ELEVENLABS_API_KEY`, ya website ki Settings se. Dono ho to server wali chalegi.

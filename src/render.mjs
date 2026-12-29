@@ -42,7 +42,7 @@ const moments = tl => [...Array(Math.floor(tl.seconds / .45))].map((_, i) => Mat
 
 /** Draws the reel in one or more looks without recording: finds layout problems and saves pictures. */
 export async function preview(slug, reel, looks = LOOKS, log = () => {}) {
-  const full = complete(reel), tl = await timeline(full, 'silent', 'warm'), dir = path.join(OUT, slug); fs.mkdirSync(dir, { recursive: true }); const problems = [], sheets = {}, st = await open(Math.min(looks.length, 4)); let next = 0;
+  const full = complete(reel), tl = await timeline(full, 'silent', 'warm'), dir = path.join(OUT, slug); fs.mkdirSync(dir, { recursive: true }); const problems = [], sheets = {}, st = await open(Math.min(looks.length, 4, Number(process.env.RENDER_TABS) || 4)); let next = 0;
   try {
     await Promise.all(st.pages.map(async p => { while (next < looks.length) { const id = looks[next++]; await p.evaluate(([r, t, l]) => setup(r, t, l), [full, plain(tl), id]);
       const seen = new Set(); for (const f of moments(tl)) for (const x of await p.evaluate(f => audit(f), f)) if (!seen.has(x)) { seen.add(x); problems.push(`${id}: ${x}`); }

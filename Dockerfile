@@ -5,6 +5,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY . .
-ENV CHROME_PATH=/usr/bin/chromium HOST=0.0.0.0 DATA_DIR=/data NODE_ENV=production
+ENV CHROME_PATH=/usr/bin/chromium HOST=0.0.0.0 DATA_DIR=/data RENDER_TABS=3 NODE_ENV=production
 EXPOSE 4600
 CMD ["node", "src/server.mjs"]
