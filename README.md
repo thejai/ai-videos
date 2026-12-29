@@ -24,6 +24,16 @@ npm start                # http://localhost:4600 kholo
 
 **Post karne se pehle facts khud bhi padho.** Dono checks AI ke hain, doctor ke nahi.
 
+## Product reel
+**Product reel** tab mein product ka link paste karo. Model page aur photos padhta hai, photo ka background hatata hai, phir poochta hai: kaunsi photo, kis problem se shuru karein, kis daave ka proof hai, aur jo page par nahi mila.
+
+Reel ka order: problem (laal tag aur glow) → body mein kya hota hai → muft aadatein jo madad karti hain → product usi routine ka hissa → isme kya hai → "ye dawa nahi hai" → link bio mein.
+
+- Bimari theek karne ke daave kabhi nahi aate. Baaki daave tabhi, jab tum tick karo ki proof hai.
+- Amazon, Flipkart jaisi sites program ko rok sakti hain. Tab details paste karo aur photo daalo.
+- Sabse achhi photo: poora pack, saamne se, safed ya transparent background.
+- Closing card aur disclaimer: `config.json` mein `productEnd` aur `productDisclaimer`.
+
 ## Looks
 `story` 3D cartoon · `xray` body x-ray · `info` infographic · `cinema` cinematic. Ek hi script charon mein chalti hai.
 
@@ -55,4 +65,5 @@ Voice `silent` sirf music deti hai. Muft test voice (Kokoro, Hindi, robot jaisi)
 Graphics card wale computer par `.env` mein `GPU=1` likho.
 
 ## Server par
-Page sirf isi computer par khulta hai. Bahar kholna ho to `HOST=0.0.0.0` aur `APP_PASSWORD` dono set karo, aur aage HTTPS lagao.
+Page sirf isi computer par khulta hai. Bahar kholne ke liye `HOST` aur `APP_PASSWORD` dono chahiye, aur aage HTTPS.
+`Dockerfile` taiyaar hai (Railway jaisi jagah ke liye): variables `APP_PASSWORD`, `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY` set karo aur `/data` par ek disk (volume) lagao, warna restart par reels chali jaayengi. Kam se kam 4 GB memory do.

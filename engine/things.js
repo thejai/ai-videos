@@ -129,6 +129,14 @@ export const THINGS = {
   heart: () => at(organ('heart'), 0, .5, 0, 4.6), brain: () => at(organ('brain'), 0, .4, 0, 4.3), liver: () => at(organ('liver'), 0, .4, 0, 4), kidneys: () => at(organ('kidneys'), 0, .5, 0, 4.2), stomach: () => at(organ('stomach'), 0, .5, 0, 4),
 };
 
+// ---------------------------------------------------------------- the product: its real photo, never redrawn
+let shot = null; export const setProduct = img => { shot = img; };
+/** The photo standing in the scene, h high. Its colours are left alone, so the pack looks as it does in the shop. */
+export function pack(h = 1) {
+  if (!shot) return group(box(.5, h, .3, mat('#cbd5e1'), 0, h / 2, 0)); const w = h * shot.width / shot.height, t = new THREE.Texture(shot); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .04, toneMapped: false })); p.position.y = h / 2; p.userData.plain = true; p.renderOrder = 3;
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(.5, 40), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .22, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(w * 1.15, .3 * h, 1); sh.position.y = .006; sh.userData.plain = true; const g = group(sh, p); g.userData.w = w; g.userData.card = p; return g;
+}
 // ---------------------------------------------------------------- places
 const bed = () => { const e = { env: 1 }, g = group(box(1.35, .3, 2.2, mat('#a16b43', e), 0, .2, 0), box(1.28, .22, 2.12, mat('#f8fafc', e), 0, .44, 0, .08), box(1.4, .95, .1, mat('#8a5836', e), 0, .55, -1.12), ball(.33, mat('#dbeafe'), 0, .6, -.82, 1.3, .32, .7)); return g; };
 const plant = (x, z, s = 1) => at(group(cyl(.16, .12, .26, mat('#c2693d', { env: 1 }), 0, .13, 0), ...[...Array(7)].map((_, i) => turn(ball(.1, mat('#3f8f57', { env: 1 }), Math.cos(i * .9) * .13, .48 + .1 * (i % 3), Math.sin(i * .9) * .13, .7, 2.5, .35), .2, i, .5 - (i % 3) * .5))), x, 0, z, s);

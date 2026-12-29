@@ -2,6 +2,7 @@
   "handle": "",
   "defaultLook": "story",
   "disclaimer": "Yeh general jaankari hai, medical advice nahi. Apni sehat ke faisle doctor se poochhkar lo.",
+  "productDisclaimer": "Yeh hamara product hai. Yeh dawa nahi hai aur kisi bimari ka ilaaj nahi karta. Label padho, sawaal ho to doctor se poochho.",
   "end": [
     {
       "icon": "save",
@@ -21,6 +22,27 @@
       "done": "Following",
       "say": "और ऐसी आसान हेल्थ बातों के लिए, फ़ॉलो कर लो।",
       "cap": "aur aisi aasaan health baaton ke liye follow kar lo."
+    }
+  ],
+  "productEnd": [
+    {
+      "icon": "link",
+      "text": "Link bio mein",
+      "say": "पूरी जानकारी, बायो के लिंक में है।",
+      "cap": "Poori jaankari bio ke link mein hai."
+    },
+    {
+      "icon": "save",
+      "text": "Save karo",
+      "say": "ये रूटीन सेव कर लो,",
+      "cap": "Ye routine save kar lo,"
+    },
+    {
+      "icon": "follow",
+      "text": "Follow karo",
+      "done": "Following",
+      "say": "और फ़ॉलो कर लो।",
+      "cap": "aur follow kar lo."
     }
   ],
   "voice": {

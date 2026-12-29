@@ -3,6 +3,7 @@ import { ACTIONS, PLACES, CAST, THINGS, ORGANS } from '../engine/things.js';
 import { VISUAL_KINDS } from '../engine/world.js';
 import { OVER_KINDS } from '../engine/overlay.js';
 import { SFX } from './sound.mjs';
+import { productImage } from './paths.mjs';
 
 export const VOCAB = { visual: VISUAL_KINDS, over: OVER_KINDS, act: ACTIONS, place: PLACES, who: Object.keys(CAST), things: Object.keys(THINGS), organs: Object.keys(ORGANS), sfx: SFX };
 const FLOW = ['muscles', 'liver', 'brain', 'kidneys'], FOCUS = ['full', 'torso', 'head', 'belly', 'heart', 'legs'], TONES = ['good', 'bad', 'cool'];
@@ -16,6 +17,8 @@ const NEVER = [
   [/(गारंटी|जड़ से (ख़त्म|खत्म)|चमत्कार|दवा\S* (बंद कर|छोड़ दो))/, 'promises a cure or tells people to stop a medicine'],
 ];
 const RISK = /diabet|insulin|blood pressure|\bbp\b|heart|dil ki|kidney|gurde|thyroid|pregnan|garbh|asthma|cholesterol|fasting|upwas/i;
+// what may not be said next to a product, also not by its place in the story
+const PROMISE = /\b(sugar|diabetes|bp|blood pressure|cholesterol|wazan|weight|motapa|thyroid|kabz|constipation|dard|bimari|neend|thakan)\b[^.?!]{0,28}\b(theek|control|kam ho|kam kar|ghat\w*|khatam|normal|gayab|chali|door|reverse)/i;
 const bare = s => String(s ?? '').replace(/\*/g, '');
 
 export function problems(r) {
@@ -32,7 +35,7 @@ export function problems(r) {
   let words = 0;
   r.scenes.forEach((s, i) => {
     const at = `scene ${i + 1}: `, n = s?.lines?.length || 0, v = s?.visual, o = s?.over, idx = (x, what) => no(x !== undefined && !(Number.isInteger(x) && x >= 0 && x < n), at + `${what} "at" must be a line from 0 to ${n - 1}`), tone = t => no(t !== undefined && !TONES.includes(t), at + 'tone must be ' + TONES.join(', '));
-    if (!n) return bad.push(at + 'has no lines'); no(bare(s.title).length > 34, at + 'title is over 32 characters'); no(n > 4, at + 'more than 4 lines'); no(bare(s.source).length > 48, at + 'source is over 44 characters');
+    if (!n) return bad.push(at + 'has no lines'); no(bare(s.title).length > 34, at + 'title is over 32 characters'); no(n > 4, at + 'more than 4 lines'); no(bare(s.source).length > 48, at + 'source is over 44 characters'); if (s.tag) { no(!str(s.tag.text) || s.tag.text.length > 22, at + 'tag text has at most 22 characters'); tone(s.tag.tone); }
     for (const l of s.lines) {
       if (!str(l?.say) || !str(l?.cap)) { bad.push(at + 'a line needs say and cap'); continue; }
       no(/[A-Za-z0-9%₹$=+]/.test(l.say), at + `say must be Devanagari words only: "${l.say}"`); no(!/[\u0900-\u097f]/.test(l.say), at + `say must be Devanagari: "${l.say}"`); no(/[\u0900-\u097f]/.test(l.cap), at + `cap must be Roman letters: "${l.cap}"`); no(l.cap.length > 100, at + `cap is over 90 characters: "${l.cap}"`); no(l.cap.split(' ').some(w => w.length > 20), at + 'a word in cap is too long');
@@ -43,6 +46,7 @@ export function problems(r) {
     else if (v.kind === 'person') { no(!CAST[v.who], at + 'who must be one of ' + Object.keys(CAST).join(', ')); no(!ACTIONS.includes(v.act), at + 'act must be one of ' + ACTIONS.join(', ')); no(!PLACES.includes(v.place), at + 'place must be one of ' + PLACES.join(', ')); no(v.act === 'sleep' && v.place !== 'bedroom', at + 'sleep needs the bedroom'); no(v.thing !== undefined && !THINGS[v.thing], at + 'unknown thing ' + v.thing); }
     else if (v.kind === 'body') { const O = v.organs || []; no(!Array.isArray(O) || O.some(x => !ORGANS[x] && x !== 'muscles'), at + 'organs must be from ' + Object.keys(ORGANS).join(', ')); no(v.focus !== undefined && !FOCUS.includes(v.focus), at + 'focus must be one of ' + FOCUS.join(', ')); no(v.flow && !FLOW.includes(v.flow.to), at + 'flow.to must be one of ' + FLOW.join(', ')); no((v.labels || []).length > 3, at + 'at most 3 labels'); for (const l of v.labels || []) { no(!(O.includes(l.organ) || (l.organ === 'muscles' && v.muscles)), at + `label ${l.organ}: the organ is not in organs`); no(!str(l.text) || l.text.length > 12, at + 'a label has 1 to 10 characters'); idx(l.at, 'label'); tone(l.tone); } idx(v.flow?.at, 'flow'); Object.values(v.organsAt || {}).forEach(x => idx(x, 'organsAt')); idx(v.musclesAt, 'muscles'); }
     else if (v.kind === 'food') { const I = v.items; no(!Array.isArray(I) || !I.length || I.length > 4, at + 'food needs 1 to 4 items'); for (const q of Array.isArray(I) ? I : []) { no(!THINGS[q?.name], at + `unknown thing "${q?.name}": use ${Object.keys(THINGS).join(', ')}`); no((q?.label || '').length > (I.length > 1 ? 16 : 30), at + 'label is too long'); no((q?.sub || '').length > 22, at + 'sub is over 22 characters'); idx(q?.at, 'item'); tone(q?.tone); no(q?.n !== undefined && !(q.n >= 1 && q.n <= 30), at + 'n must be 1 to 30'); } }
+    else if (v.kind === 'product') { no(!['hero', 'fizz'].includes(v.act), at + 'act must be hero or fizz'); no(v.act === 'fizz' && r.product && !r.product.fizzy, at + 'fizz is only for something that dissolves in water'); no(v.color !== undefined && !/^#[\da-f]{6}$/i.test(v.color), at + 'color must be like #b98be0'); no((v.chips || []).length > 4 || (v.act === 'fizz' && v.chips?.length), at + 'at most 4 chips, none with fizz'); for (const c of v.chips || []) { no(!str(c?.text) || c.text.length > 16, at + 'a chip has at most 16 characters'); idx(c?.at, 'chip'); tone(c?.tone); } idx(v.at, 'fizz'); }
     else if (v.kind === 'studio') no((v.items || []).some(x => !THINGS[x?.name ?? x]), at + 'studio: unknown thing');
     else if (v.kind === 'vessel') { no([v.from, v.to].some(x => x !== undefined && !(x >= 0 && x <= 1)), at + 'from and to must be 0 to 1'); idx(v.at, 'vessel'); } else idx(v.at, 'muscle');
     if (o) {
@@ -52,10 +56,19 @@ export function problems(r) {
         if (o.kind === 'curve') { no(!(o.series?.length >= 1 && o.series.length <= 2), at + 'a curve has 1 or 2 series'); for (const q of o.series || []) { no(!(q?.peak >= .2 && q.peak <= 1), at + 'peak must be 0.3 to 1'); no(!str(q?.label) || q.label.length > 18, at + 'series label has at most 18 characters'); idx(q?.at, 'series'); tone(q?.tone); } no(!!o.series?.some((q, k) => q.at === undefined && k >= n), at + 'a curve needs a line for every series, or "at"'); }
         if (o.kind === 'stat') { no(!str(String(o.value ?? '')) || String(o.value).length > 10, at + 'stat needs a value of at most 10 characters'); no(!str(o.label) || bare(o.label).length > 80, at + 'stat needs a label of at most 80 characters'); no(!str(s.source), at + 'a number on screen needs source'); }
         if (o.kind === 'timer') no(o.value === undefined || String(o.value).length > 4, at + 'timer needs a short value'); if (o.kind === 'stamp') no(!str(o.text) || o.text.length > 12, at + 'stamp text has at most 12 characters'); if (o.kind === 'meter') no((o.label || '').length > 22, at + 'meter label is over 22 characters');
-        no(['list', 'curve', 'stat'].includes(o.kind) && (v?.labels?.length || v?.items?.some?.(q => q?.label)), at + `with a ${o.kind}, leave the labels in the picture out`); no(o.kind === 'stamp' && v?.kind === 'food' && v.items?.length > 2, at + 'a stamp needs a picture with 1 or 2 things'); no(o.kind === 'meter' && (v?.labels?.length || v?.items?.length), at + 'a meter needs a picture without labels'); }
+        no(['list', 'curve', 'stat'].includes(o.kind) && (v?.labels?.length || v?.chips?.length || v?.items?.some?.(q => q?.label)), at + `with a ${o.kind}, leave the labels in the picture out`); no(o.kind === 'stamp' && v?.kind === 'food' && v.items?.length > 2, at + 'a stamp needs a picture with 1 or 2 things'); no(o.kind === 'meter' && (v?.labels?.length || v?.chips?.length || v?.items?.length), at + 'a meter needs a picture without labels'); }
     }
     no(/\d ?%|\blakh\b|\bcrore\b/i.test(s.lines.map(l => l?.cap).join(' ')) && !str(s.source), at + 'a number from a study or guideline needs source');
   });
+  const shows = s => s?.visual?.kind === 'product' || s?.visual?.product === true;
+  if (r.product) {
+    const p = r.product, where = r.scenes.flatMap((s, i) => shows(s) ? [i] : []), said = r.scenes.flatMap(s => shows(s) ? (s.lines || []).map(l => l?.cap || '') : []);
+    no(!str(p.name), 'product.name is missing'); no(!productImage(p.image), 'the picture of the product is missing');
+    no(!where.length, 'the product is never shown: use the product visual, or "product": true in a person scene'); no(where[0] < 2, 'the product comes too early: first the problem, at least 2 scenes'); no(where.length > 3, 'the product is in more than 3 scenes: it is one part of the story');
+    no(r.scenes[0]?.tag?.tone !== 'bad' && r.scenes[1]?.tag?.tone !== 'bad', 'highlight the problem: scene 1 or 2 needs "tag" with tone bad'); no(!r.scenes.some(s => !shows(s) && s?.tag?.tone === 'good'), 'show at least one free habit that helps, without the product, with "tag" tone good');
+    const promise = said.find(c => PROMISE.test(c) && !(p.claims || []).some(k => k.toLowerCase().includes(c.match(PROMISE)[0].toLowerCase()))); no(promise, `"${promise}" promises an effect that is not in the proven claims`);
+    if (['supplement', 'food'].includes(p.kind)) no(p.kind === 'supplement' && !/(dawa|dawai|medicine) nahi/i.test(r.scenes.flatMap(s => s.lines || []).map(l => l?.cap).join(' ')), 'one line must say that it is no medicine ("ye dawa nahi hai")');
+  } else no(r.scenes.some(shows), 'there is no product in this reel');
   no(words > 125, `${words} spoken words is too long: at most 100 is the aim, 125 the limit`);
   const text = JSON.stringify([r.scenes, r.post, r.end_title]).replace(/\*/g, ''); for (const [re, why] of NEVER) { const m = text.match(re); if (m) bad.push(`"${m[0]}" ${why}`); }
   const caps = r.scenes.flatMap(s => (s?.lines || []).map(l => l?.cap || '')).join(' '); no(RISK.test(text) && !/doctor/i.test(caps), 'the topic touches an illness or medicine: one line must say who should ask a doctor');

@@ -34,16 +34,21 @@ export function para(g, text, x, y, size, w, o = {}) {
   return b.rows.length * lh;
 }
 
-export function title(g, s, text, hook) {
-  if (!text) return; const L = look(), id = lookId(), y = 315, word = i => pop((s.t - i * .06) / .3 + .02);
+export function title(g, s, text, hook, tagged) {
+  if (!text) return; const L = look(), id = lookId(), y = tagged ? 364 : 315, word = i => pop((s.t - i * .06) / .3 + .02);
   as('title', () => {
     if (id === 'story') para(g, text, 540, y, hook ? 104 : 88, 940, { word, stroke: L.stroke, color: '#fff', on: L.accent });
-    else if (id === 'xray') { para(g, text, 540, y, hook ? 88 : 74, 940, { word, color: L.text, on: L.accent, lh: 1.18 }); }
+    else if (id === 'xray') { para(g, text, 540, y, hook ? 88 : 74, 940, { word, color: L.text, on: L.accent, lh: 1.18, stroke: '#081d26b0', strokeW: 14 }); }
     else if (id === 'info') { const b = wrap(g, text, hook ? 88 : 74, 860), h = b.rows.length * b.size * 1.18 + 56, k = ease(s.t / .35); g.save(); g.beginPath(); g.rect(0, 0, 60 + 960 * k, 1920); g.clip(); card(g, 60, y - h / 2, 960, h, 18, L.bad, { line: L.ink, lineW: 7, shadow: false }); para(g, text, 540, y + 4, b.size, 860, { color: '#fff', on: '#ffe08a', lh: 1.18 }); g.restore(); }
-    else para(g, text.toUpperCase(), 540, y, hook ? 120 : 104, 940, { word, color: '#fff', on: L.accent, lh: 1.12 });
+    else para(g, text.toUpperCase(), 540, y, hook ? 120 : 104, 940, { word, color: '#fff', on: L.accent, lh: 1.12, stroke: '#05030dc0', strokeW: 16 });
   });
 }
 
+/** Small coloured sign above the title, and a glow round the screen: red while the problem is shown, green for what helps. */
+export function mood(g, s, t) {
+  const c = tone(t.tone), a = t.tone === 'bad' ? .5 + .22 * Math.sin(s.t * 5) : .28; g.save(); const z = g.createRadialGradient(540, 900, 560, 540, 900, 1160); z.addColorStop(0, c + '00'); z.addColorStop(1, c); g.globalAlpha = a; g.fillStyle = z; g.fillRect(0, 0, 1080, 1920); g.restore();
+  const p = pop(s.t / .3); if (p <= 0) return; g.save(); g.font = font(40, 800, 'Poppins'); const w = Math.min(700, g.measureText(t.text.toUpperCase()).width) + 72; g.translate(540, 214); g.scale(p, p); g.fillStyle = c; g.beginPath(); g.roundRect(-w / 2, -34, w, 68, 34); g.fill(); g.restore(); if (p >= 1) as('tag', () => write(g, t.text.toUpperCase(), 540, 217, 40, { color: '#fff', font: 'Poppins', weight: 800, max: 700 }));
+}
 const OVER = {
   // short numbered points, one per spoken line
   list(g, s, o, R) {
@@ -83,6 +88,8 @@ export function labels(g, s, visual, world, R) {
   const L = look();
   if (visual.kind === 'body') { const left = [], right = []; (visual.labels || []).forEach((q, i) => { const v = world.anchor(q.organ); if (v) { const p = world.project(v); (right.length < left.length || (p[0] > 540 && right.length <= left.length) ? right : left).push({ ...q, p, i }); } });
     for (const [list, side] of [[left, 0], [right, 1]]) { list.sort((a, b) => a.p[1] - b.p[1]); let last = R[0] - 60; for (const q of list) { const k = pop((s.since(q.at ?? 0) - .1) / .35), y = Math.max(last + 110, Math.min(R[1] - 50, q.p[1])); last = y; if (k <= 0) continue; g.font = font(50, 700, 'Poppins'); const w = Math.min(330, g.measureText(q.text).width) + 56, x = side ? 1010 - w : 70, ex = side ? x : x + w; g.save(); g.globalAlpha = clamp(k); g.strokeStyle = tone(q.tone); g.lineWidth = 6; g.beginPath(); g.moveTo(ex, y); g.lineTo(lerp(ex, q.p[0], ease(k)), lerp(y, q.p[1], ease(k))); g.stroke(); g.fillStyle = tone(q.tone); g.beginPath(); g.arc(q.p[0], q.p[1], 13, 0, 7); g.fill(); card(g, x, y - 42, w, 84, 42, L.card, { line: tone(q.tone) }); g.restore(); if (k >= 1) as('label' + q.i, () => write(g, q.text, x + w / 2, y + 3, 50, { color: L.cardInk, font: 'Poppins', weight: 700, max: 330 })); } } }
+  // facts from the pack fly in on both sides of it
+  if (visual.kind === 'product' && visual.act !== 'fizz') (visual.chips || []).forEach((q, i) => { const k = pop((s.since(q.at ?? 0) - .1 - i * .06) / .35); if (k <= 0) return; g.font = font(48, 700, 'Poppins'); const w = Math.min(330, g.measureText(q.text).width) + 52, x = i % 2 ? 1016 - w : 64, y = R[0] + 170 + i * 165; g.save(); g.translate(x + w / 2, y); g.scale(k, k); card(g, -w / 2, -44, w, 88, 44, L.card, { line: tone(q.tone || 'good') }); g.restore(); if (k >= 1) as('chip' + i, () => write(g, q.text, x + w / 2, y + 3, 48, { color: L.cardInk, font: 'Poppins', weight: 700, max: 330 })); });
   if (visual.kind === 'food') visual.items.forEach((q, i) => { if (!q.label) return; const p = world.project(world.anchor(i)), k = pop((s.since(q.at ?? 0) - .15) / .35), one = visual.items.length === 1, w = one ? 860 : 440; if (k <= 0) return; const y = Math.min(R[1] - (q.sub ? 88 : 40), p[1] + (one ? 130 : visual.items.length > 2 ? 72 : 118)), x = one ? 540 : p[0] < 540 ? 290 : 790; card(g, x - w / 2, y - 46, w, q.sub ? 150 : 92, 30, L.card, { line: q.tone ? tone(q.tone) : edge() }); if (k >= 1) as('food' + i, () => { write(g, q.label, x, y + 3, 54, { color: L.cardInk, font: 'Poppins', weight: 800, max: w - 44 }); if (q.sub) write(g, q.sub, x, y + 64, 42, { color: q.tone ? tone(q.tone) : L.cardInk, font: 'Poppins', weight: 700, max: w - 40 }); }); });
 }
 export const source = (g, s, text) => text && as('source', () => write(g, 'Source: ' + text, 540, 1558, 34, { font: 'Poppins', weight: 600, max: 940, alpha: lookId() === 'info' ? 1 : .92, color: lookId() === 'story' ? '#fff' : look().text, stroke: lookId() === 'story' ? look().ink : undefined, strokeW: 8 }));
@@ -100,13 +107,15 @@ export function captions(g, s, line, words) {
       write(g, t.t, x + t.w / 2, cy + (id === 'story' ? 4 : 2), b.size, { scale: sc, color: on ? (id === 'xray' ? L.accent : id === 'info' ? '#fff' : L.ink) : id === 'xray' && !past ? '#eafcff88' : '#fff', stroke: on ? undefined : id === 'story' ? L.stroke : big ? '#000' : undefined, strokeW: big ? 16 : 16 }); x += t.w + b.sp; } }); });
 }
 
-const ICON = { save: 'M6 3h12v18l-6-5-6 5z', share: 'M21 3 3 10l7 3 3 7zM10 13 21 3', follow: 'M12 5v14M5 12h14', comment: 'M4 5h16v11H11l-5 4v-4H4z' };
+const ICON = { link: 'M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l1-1', save: 'M6 3h12v18l-6-5-6 5z', share: 'M21 3 3 10l7 3 3 7zM10 13 21 3', follow: 'M12 5v14M5 12h14', comment: 'M4 5h16v11H11l-5 4v-4H4z' };
 /** Closing card: every button appears when its line is spoken. */
-export function closing(g, s, end, lineCount) {
+export function closing(g, s, end, img) {
   const L = look(), id = lookId(); g.fillStyle = id === 'info' ? L.bg[0] : id === 'story' ? '#2b1b3d' : L.bg[1]; g.save(); g.globalAlpha = id === 'info' ? .9 : .8; g.fillRect(0, 0, 1080, 1920); g.restore(); const col = id === 'info' ? L.ink : '#fff';
   as('end-title', () => para(g, id === 'cinema' ? end.title.toUpperCase() : end.title, 540, 400, id === 'cinema' ? 102 : 90, 920, { rows: 3, color: col, on: id === 'info' ? L.bad : L.accent, word: i => pop((s.t - .1 - i * .05) / .3), lh: 1.16 }));
-  end.buttons.forEach((b, i) => { const k = s.since(b.at ?? i), p = pop(k / .35); if (p <= 0) return; const y = 700 + i * 185, press = b.icon === 'follow' && k > 1, c = press ? L.good : [L.accent, L.cool, L.bad][i % 3]; g.save(); g.translate(540, y); const z = p * (1 + .02 * Math.sin(s.t * 6 + i)); g.scale(z, z); card(g, -400, -76, 800, 152, 76, c); g.strokeStyle = c === L.accent ? L.ink : '#fff'; g.lineWidth = 2.6; g.lineCap = g.lineJoin = 'round'; g.translate(-330, -38); g.scale(3.2, 3.2); g.stroke(new Path2D(press ? 'M4 12l5 6L20 6' : ICON[b.icon] || ICON.comment)); g.restore();
-    if (p >= 1) as('end' + i, () => write(g, press && b.done ? b.done : b.text, 590, y + 4, 62, { color: c === L.accent ? L.ink : '#fff', font: 'Poppins', weight: 800, max: 580 })); });
+  // with a product: the pack on the left, the buttons beside it
+  const half = img ? 285 : 400, cx = img ? 725 : 540; if (img) { const k = Math.min(340 / img.width, 560 / img.height), p = pop(s.t / .45), w = img.width * k * p, h = img.height * k * p; g.save(); g.shadowColor = '#0007'; g.shadowBlur = 50; g.shadowOffsetY = 20; g.drawImage(img, 235 - w / 2, 890 - h / 2 + 8 * Math.sin(s.t * 2), w, h); g.restore(); }
+  end.buttons.forEach((b, i) => { const k = s.since(b.at ?? i), p = pop(k / .35); if (p <= 0) return; const y = 700 + i * 185, press = b.icon === 'follow' && k > 1, c = press ? L.good : [L.accent, L.cool, L.bad][i % 3]; g.save(); g.translate(cx, y); const z = p * (1 + .02 * Math.sin(s.t * 6 + i)); g.scale(z, z); card(g, -half, -76, half * 2, 152, 76, c); g.strokeStyle = c === L.accent ? L.ink : '#fff'; g.lineWidth = 2.6; g.lineCap = g.lineJoin = 'round'; g.translate(img ? -250 : -330, -38); g.scale(3.2, 3.2); g.stroke(new Path2D(press ? 'M4 12l5 6L20 6' : ICON[b.icon] || ICON.comment)); g.restore();
+    if (p >= 1) as('end' + i, () => write(g, press && b.done ? b.done : b.text, img ? 770 : 590, y + 4, img ? 52 : 62, { color: c === L.accent ? L.ink : '#fff', font: 'Poppins', weight: 800, max: img ? 400 : 580 })); });
   as('handle', () => end.handle && write(g, end.handle, 540, 1235, 60, { color: col, font: 'Poppins', weight: 700, max: 900 }));
   as('disclaimer', () => para(g, end.disclaimer, 540, 1553, 36, 900, { color: col, font: 'Poppins', weight: 600, lh: 1.2 }));
 }

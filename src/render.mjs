@@ -3,18 +3,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
-import { ROOT, OUT, config, LOOKS } from './paths.mjs';
+import { ROOT, OUT, config, LOOKS, productImage } from './paths.mjs';
 import { speak, captionWords, SR } from './voice.mjs';
 import { mix } from './sound.mjs';
 
 export const FPS = 30;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const TYPES = { '.png': 'image/png', '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 
 /** The reel plus its closing scene, which is the same for the whole page and comes from config.json. */
 export function complete(reel) {
   const c = config(), scenes = structuredClone(reel.scenes), last = scenes.at(-1);
-  scenes.push({ visual: last.visual, lines: c.end.map(l => ({ say: l.say, cap: l.cap, sfx: 'pop', pause: .12 })) });
-  return { ...reel, scenes, end: { title: reel.end_title, buttons: c.end.map(({ icon, text, done }) => ({ icon, text, done })), handle: c.handle, disclaimer: c.disclaimer } };
+  const end = reel.product ? c.productEnd : c.end; scenes.push({ visual: last.visual, lines: end.map(l => ({ say: l.say, cap: l.cap, sfx: 'pop', pause: .12 })) });
+  return { ...reel, scenes, end: { title: reel.end_title, buttons: end.map(({ icon, text, done }) => ({ icon, text, done })), handle: c.handle, disclaimer: reel.product && ['supplement', 'food'].includes(reel.product.kind) ? c.productDisclaimer : c.disclaimer, product: !!reel.product } };
 }
 /** Voice first, then every time in the reel follows from it. */
 export async function timeline(reel, voice, style) {
@@ -30,11 +30,13 @@ async function open(count) {
   const pages = await Promise.all(bs.map(async b => {
     const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); p.on('console', m => m.type() === 'error' && p.errors.push(m.text()));
     // the page can read the engine and its libraries, nothing else: no internet
-    await p.route('**/*', r => { const u = new URL(r.request().url()), f = path.join(ROOT, path.normalize(decodeURIComponent(u.pathname))); if (u.host !== 'stage' || !/^\/(engine|node_modules)\//.test(path.posix.normalize(u.pathname)) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); return r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || 'application/octet-stream' }); });
+    await p.route('**/*', r => { const u = new URL(r.request().url()), img = u.host === 'stage' && u.pathname.startsWith('/product/') && productImage(u.pathname.slice(9)); if (img) return r.fulfill({ body: fs.readFileSync(img), contentType: 'image/png' }); const f = path.join(ROOT, path.normalize(decodeURIComponent(u.pathname))); if (u.host !== 'stage' || !/^\/(engine|node_modules)\//.test(path.posix.normalize(u.pathname)) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); return r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || 'application/octet-stream' }); });
     await p.goto('http://stage/engine/stage.html'); await p.waitForFunction(() => window.ready, null, { timeout: 30000 }).catch(() => { throw new Error('The animation engine did not start: ' + p.errors.join('; ')); }); return p;
   }));
   return { pages, close: () => Promise.all(bs.map(b => b.close())) };
 }
+/** Product photos (data addresses) -> the pack without its plain background, cropped, as PNG and as a small JPEG to look at. */
+export async function cutouts(list) { const st = await open(1); try { const out = []; for (const x of list) { const r = await st.pages[0].evaluate(x => cutout(x), x).catch(() => null); if (r) out.push(r); } return out; } finally { await st.close(); } }
 const plain = tl => ({ fps: tl.fps, frames: tl.frames, scenes: tl.scenes });
 const moments = tl => [...Array(Math.floor(tl.seconds / .45))].map((_, i) => Math.min(tl.frames - 1, Math.floor((i * .45 + .3) * tl.fps)));
 
@@ -65,5 +67,5 @@ export async function render(slug, reel, lookId, voice, progress = () => {}) {
   } finally { await st.close(); }
   fs.rmSync(wav); fs.writeFileSync(path.join(dir, 'post.txt'), postText(reel)); fs.writeFileSync(path.join(dir, 'script.txt'), scriptText(reel)); progress(1); return { mp4, seconds: tl.seconds };
 }
-export const postText = r => { const c = config(), used = r.sources.map(s => `• ${s.title} (${s.publisher}, ${s.year}) ${s.url}`); return [r.post.hook, r.post.value, r.post.question, c.disclaimer, 'Sources:\n' + used.join('\n'), c.handle, r.post.hashtags].filter(Boolean).join('\n\n') + '\n'; };
+export const postText = r => { const c = config(), used = r.sources.map(s => `• ${s.title} (${s.publisher}, ${s.year}) ${s.url}`); return [r.post.hook, r.post.value, r.post.question, complete(r).end.disclaimer, 'Sources:\n' + used.join('\n'), r.product?.link ? `${r.product.name}: link bio mein` : '', c.handle, r.post.hashtags].filter(Boolean).join('\n\n') + '\n'; };
 export const scriptText = r => { const full = complete(r); return `${r.topic}\n\n` + full.scenes.map((s, i) => `Scene ${i + 1}${s.title ? ': ' + s.title.replace(/\*/g, '') : ''}\n` + s.lines.map(l => `  ${l.cap}\n  (${l.say})`).join('\n')).join('\n\n') + '\n\nFacts\n' + r.facts.map(f => `- ${f.claim}\n  ${r.sources.filter(s => f.sources.includes(s.id)).map(s => `${s.title}, ${s.publisher} ${s.year}: ${s.url}`).join('\n  ')}`).join('\n') + '\n'; };
