@@ -1,0 +1,32 @@
+{
+  "topic": "Fruit khaana aur juice peena ek baat nahi",
+  "key_idea": "Juice keeps the sugar of the fruit but loses most of its fibre, so whole fruit is the better daily choice.",
+  "end_title": "Fruit *chabao*, juice kabhi kabhi",
+  "sources": [
+    { "id": "who", "title": "WHO calls on countries to reduce sugars intake among adults and children", "publisher": "WHO", "year": 2015, "url": "https://www.who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children" },
+    { "id": "bmj", "title": "Fruit consumption and risk of type 2 diabetes: results from three prospective longitudinal cohort studies", "publisher": "BMJ", "year": 2013, "url": "https://www.bmj.com/content/347/bmj.f5001.full" },
+    { "id": "harvard", "title": "Reduce type 2 diabetes risk", "publisher": "Harvard Gazette", "year": 2013, "url": "https://news.harvard.edu/gazette/story/2013/08/reduce-type-2-diabetes-risk/" }
+  ],
+  "facts": [
+    { "claim": "WHO counts sugar in fruit juice as free sugar, but not the sugar in whole fresh fruit, and advises free sugars below 10% of daily energy.", "sources": ["who"] },
+    { "claim": "Juice passes through the digestive system more quickly than fruit, which is rich in fibre.", "sources": ["harvard"] },
+    { "claim": "In three cohorts with about 1.87 lakh people, more fruit juice went with a slightly higher risk of type 2 diabetes, and swapping juice for whole fruit with a lower one. This is a link, not proof of cause.", "sources": ["bmj", "harvard"] }
+  ],
+  "scenes": [
+    { "title": "Fruit aur juice, *same hain?*", "visual": { "kind": "food", "items": [ { "name": "orange", "label": "Fruit" }, { "name": "juice", "label": "Juice" } ] }, "over": { "kind": "stamp", "text": "MYTH", "tone": "bad", "at": 1 },
+      "lines": [ { "say": "फल खाओ या जूस पियो, एक ही बात है?", "cap": "Fruit khao ya juice piyo, ek hi baat hai?", "sfx": "whoosh" }, { "say": "बिल्कुल नहीं!", "cap": "Bilkul nahi!", "sfx": "boom" } ] },
+    { "title": "Juice mein *kya kho gaya?*", "visual": { "kind": "food", "items": [ { "name": "juice", "label": "Sugar bachi, fiber gaya", "tone": "bad" } ] },
+      "lines": [ { "say": "जूस निकालते ही, फल का ज़्यादातर फ़ाइबर अलग हो जाता है।", "cap": "Juice nikaalte hi, fruit ka zyadatar fiber alag ho jaata hai." } ] },
+    { "title": "Sugar *jaldi* pahunchi", "visual": { "kind": "vessel", "from": 0.15, "to": 0.85, "at": 0 }, "over": { "kind": "meter", "from": 0.2, "to": 0.85, "at": 0, "label": "Blood sugar" }, "source": "Harvard Gazette 2013",
+      "lines": [ { "say": "फ़ाइबर के बिना, उसकी शुगर जल्दी ख़ून में पहुँचती है।", "cap": "Fiber ke bina, uski sugar jaldi khoon mein pahunchti hai." } ] },
+    { "title": "WHO *kya kehta hai?*", "visual": { "kind": "food", "items": [ { "name": "juice", "label": "Juice", "sub": "Free sugar", "tone": "bad", "at": 0 }, { "name": "orange", "label": "Fruit", "sub": "Free sugar nahi", "tone": "good", "at": 1 } ] }, "source": "WHO 2015",
+      "lines": [ { "say": "डब्ल्यू एच ओ, जूस की शुगर को फ़्री शुगर गिनता है,", "cap": "WHO juice ki sugar ko free sugar ginta hai," }, { "say": "पूरे ताज़े फल की शुगर को नहीं।", "cap": "poore taaze fruit ki sugar ko nahi.", "sfx": "ding" } ] },
+    { "title": "Free sugar ki *limit*", "visual": { "kind": "food", "items": [ { "name": "sugar", "n": 9 } ] }, "over": { "kind": "stat", "value": "10%", "tone": "bad", "label": "din ki calories ka, free sugar *isse kam* rakho", "at": 0 }, "source": "WHO 2015",
+      "lines": [ { "say": "और फ़्री शुगर, दिन की कैलोरी के दस प्रतिशत से कम होनी चाहिए।", "cap": "Aur free sugar, din ki calories ke 10% se kam honi chahiye." } ] },
+    { "title": "1.87 lakh logon ki *study*", "visual": { "kind": "person", "who": "woman", "act": "point", "place": "studio" }, "over": { "kind": "list", "items": [ { "text": "Zyada juice: khatra *thoda zyada*", "tone": "bad", "mark": "!", "at": 0 }, { "text": "Juice ki jagah fruit: khatra *kam*", "tone": "good", "mark": "✓", "at": 1 }, { "text": "Ye link hai, *pakka kaaran nahi*", "mark": "i", "at": 2 } ] }, "source": "BMJ 2013, type 2 diabetes ka khatra",
+      "lines": [ { "say": "एक बड़ी स्टडी में, ज़्यादा जूस के साथ डायबिटीज़ का ख़तरा थोड़ा ज़्यादा दिखा।", "cap": "Ek badi study mein, zyada juice ke saath diabetes ka khatra thoda zyada dikha." }, { "say": "जूस की जगह फल, तो ख़तरा कम।", "cap": "Juice ki jagah fruit, to khatra kam.", "sfx": "ding" }, { "say": "ये लिंक है, पक्का कारण नहीं।", "cap": "Ye link hai, pakka kaaran nahi." } ] },
+    { "title": "Diabetes hai? *Doctor se poochho*", "visual": { "kind": "person", "who": "woman", "act": "talk", "place": "dining" },
+      "lines": [ { "say": "तो फल चबाकर खाओ। डायबिटीज़ है, तो कितना खाना है, डॉक्टर से पूछो।", "cap": "To fruit chabakar khao. Diabetes hai, to kitna khaana hai, doctor se poochho." } ] }
+  ],
+  "post": { "hook": "Fruit aur juice ek hi baat hai? Nahi! 🍊", "value": "Juice mein sugar rehti hai, fiber zyadatar nikal jaata hai. Isliye roz ke liye poora fruit behtar hai, juice kabhi kabhi.", "question": "Aap ka favourite fruit kaunsa hai?", "hashtags": "#foodmyths #fruitjuice #healthyeating #hinglish #sugar" }
+}

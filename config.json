@@ -1,0 +1,127 @@
+{
+  "handle": "",
+  "defaultLook": "story",
+  "disclaimer": "Yeh general jaankari hai, medical advice nahi. Apni sehat ke faisle doctor se poochhkar lo.",
+  "end": [
+    {
+      "icon": "save",
+      "text": "Save karo",
+      "say": "इसे सेव कर लो,",
+      "cap": "Ise save kar lo,"
+    },
+    {
+      "icon": "share",
+      "text": "Family ko bhejo",
+      "say": "घर वालों को भेजो,",
+      "cap": "ghar walon ko bhejo,"
+    },
+    {
+      "icon": "follow",
+      "text": "Follow karo",
+      "done": "Following",
+      "say": "और ऐसी आसान हेल्थ बातों के लिए, फ़ॉलो कर लो।",
+      "cap": "aur aisi aasaan health baaton ke liye follow kar lo."
+    }
+  ],
+  "voice": {
+    "model": "eleven_multilingual_v2",
+    "speed": 1.08,
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.3
+  },
+  "voices": [
+    {
+      "name": "Monika",
+      "id": "kvQSb3naDTi3sgHwwBC1"
+    },
+    {
+      "name": "Bunty",
+      "id": "FZkK3TvQ0pjyDmT8fzIW"
+    },
+    {
+      "name": "Anika",
+      "id": "RABOvaPec1ymXz02oDQi"
+    },
+    {
+      "name": "Simran",
+      "id": "TRnaQb7q41oL7sV0w6Bu"
+    },
+    {
+      "name": "Nikita",
+      "id": "9w21nMuk8CWXIME31V1S"
+    }
+  ],
+  "looks": {
+    "story": {
+      "name": "3D Cartoon",
+      "about": "Colourful 3D characters at home",
+      "music": "warm"
+    },
+    "xray": {
+      "name": "Body X-ray",
+      "about": "Dark, calm, organs glowing inside the body",
+      "music": "calm"
+    },
+    "info": {
+      "name": "Infographic",
+      "about": "Clean, bright, bold outlines",
+      "music": "light"
+    },
+    "cinema": {
+      "name": "Cinematic",
+      "about": "Dark, glowing, huge words",
+      "music": "deep"
+    }
+  },
+  "ideas": [
+    {
+      "topic": "Pehle sabzi, phir roti: kya order se fark padta hai?",
+      "category": "Sugar"
+    },
+    {
+      "topic": "Fatty liver: sirf sharab se nahi hota",
+      "category": "Sugar"
+    },
+    {
+      "topic": "Kam neend aur blood sugar ka rishta",
+      "category": "Sugar"
+    },
+    {
+      "topic": "Raat ko phone aur neend",
+      "category": "Habits"
+    },
+    {
+      "topic": "Lagataar baithne par har 30 minute mein uthna",
+      "category": "Habits"
+    },
+    {
+      "topic": "Namak: ek din mein kitna zyada hai?",
+      "category": "Habits"
+    },
+    {
+      "topic": "Detox drinks: liver aur kidney kya karte hain?",
+      "category": "Food myths"
+    },
+    {
+      "topic": "Kya raat ko chawal khaane se wazan badhta hai?",
+      "category": "Food myths"
+    },
+    {
+      "topic": "Anda: peela hissa phenkna chahiye?",
+      "category": "Food myths"
+    },
+    {
+      "topic": "10,000 steps zaroori hain ya kam bhi chalega?",
+      "category": "Fitness"
+    },
+    {
+      "topic": "Muscle sirf gym walon ke liye nahi",
+      "category": "Fitness"
+    },
+    {
+      "topic": "Protein: ek din mein kitna, kahan se?",
+      "category": "Fitness"
+    }
+  ]
+}

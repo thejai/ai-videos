@@ -1,0 +1,101 @@
+// Turns the "visual" of a scene into a 3D world with a camera. Every kind works in every look.
+import * as THREE from 'three';
+import { mat, ghost, outline, lights, look, lookId } from './look.js';
+import { V, rnd, group, ball, cyl, box, pill, ring, person, pose, place, organ, ORGANS, THINGS } from './things.js';
+
+export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+export const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+export const pop = x => { x = clamp(x); return x === 0 ? 0 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); };
+export const lerp = (a, b, k) => a + (b - a) * k;
+
+const sugar = (r = .03) => new THREE.InstancedMesh(new THREE.OctahedronGeometry(r, 0), mat('#ffd23f', { glow: lookId() === 'info' ? .15 : .75, rough: .3 }), 260);
+const O = new THREE.Object3D();
+const put = (inst, i, x, y, z, s = 1, a = 0) => { O.position.set(x, y, z); O.scale.setScalar(Math.max(1e-4, s)); O.rotation.set(a, a * 1.3, a * .7); O.updateMatrix(); inst.setMatrixAt(i, O.matrix); };
+const done = inst => { inst.instanceMatrix.needsUpdate = true; inst.frustumCulled = false; };
+const level = (s, o) => lerp(o.from ?? .3, o.to ?? o.from ?? .3, smooth((s.since(o.at ?? 0) - .1) / Math.min(2.4, Math.max(.8, s.dur * .5))));
+const redCell = () => { const p = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; p.push(new THREE.Vector2(Math.max(0, .135 + .055 * Math.sin(a) - (i === 0 || i === 14 ? .135 : 0)), .055 * Math.cos(a) * (i === 0 || i === 14 ? .35 : 1))); } return new THREE.LatheGeometry(p, 22); };
+
+const KINDS = {
+  person(o) {
+    const act = o.act || 'stand', where = o.place || 'studio', w = group(), p = person(o.who), set = o.half && where === 'studio' ? group() : place(where); w.add(set, p);
+    const side = act === 'walk' || act === 'run', sit = ['eat', 'phone', 'slouch', 'work'].includes(act); p.userData.ry = side ? 1.05 : o.turn ?? (sit ? .0 : .12);
+    const J = p.userData.J, hold = (joint, thing, x, y, z, k, rx = 0) => { const t = THINGS[thing](); t.scale.setScalar(k); t.position.set(x, y, z); t.rotation.x = rx; J[joint].add(t); };
+    if (act === 'phone') hold('arm3L', 'phone', -.1, -.16, .04, .24, .5); if (act === 'drink') hold('arm3R', o.thing || 'water', 0, -.12, .05, .2, 1.9); if (act === 'eat') hold('arm3R', 'roti', 0, -.08, .02, .11);
+    let sub = { c: V(0, .9, 0), w: 1.35, h: 1.95 }, eye = V(.35, .28, 1);
+    if (sit) { sub = { c: V(0, .86, .1), w: 1.75, h: 1.6 }; eye = V(.38, .32, 1); }
+    if (act === 'sleep') { p.position.set(0, .66, .72); sub = { c: V(0, .62, 0), w: 1.75, h: 1.9 }; eye = V(.5, .95, .95); }
+    if (act === 'happy') sub.h = 2.3;
+    return { w, sub, eye, frame(s) { pose(p, act, s.t + 1); if (act === 'sleep') p.position.set(0, .72, .74); if (act === 'phone' || act === 'slouch') p.position.z = where === 'sofa' ? .06 : 0; set.userData.scroll?.(s.t * (act === 'run' ? 3 : side ? 1.35 : 0)); } };
+  },
+  body(o) {
+    const w = group(), sk = ghost(look().cool, lookId() === 'cinema' ? 1.1 : 1), p = person('man', { ghost: sk }), J = p.userData.J, org = {}, hi = o.organs || []; w.add(p);
+    const focus = o.focus || 'torso', F = { full: [.85, 1.1, 1.95], torso: [1.12, .78, .95], head: [1.5, .5, .55], belly: [1.0, .55, .62], heart: [1.2, .5, .5], legs: [.5, .8, 1.15] }[focus] || [1.12, .78, .95];
+    for (const [n, q] of Object.entries(ORGANS)) { const g = organ(n); g.position.set(...q); J.hips.add(g); org[n] = g; g.traverse(m => { if (m.isMesh) { m.userData.c = m.material.color.clone(); m.material.transparent = true; } }); }
+    const mus = group(); const mm = mat('#ff5a4e', { glow: .5 }); for (const s of ['L', 'R']) { for (const [n, r, l] of [['leg', .05, .2], ['leg2', .038, .2]]) { const c = pill(r, l, mm, 0, -.17, 0); J[n + s].add(c); (w.userData.mus ??= []).push(c); } }
+    const fl = o.flow, f = fl && sugar(.0125); if (f) { f.material.depthTest = false; f.material.transparent = true; f.renderOrder = 9; w.add(f); }
+    const path = to => new THREE.CatmullRomCurve3([V(0, 1.56, .12), V(0, 1.42, .05), V(.01, 1.2, .05), V(.05, 1.03, .07), V(-.03, .97, .08), V(.06, .87, .08), V(-.05, .83, .08), ...({ muscles: [V(.03, .78, .06), V(.09, .62, .02), V(.095, .3, .01)], muscles2: [V(-.03, .78, .06), V(-.09, .62, .02), V(-.095, .3, .01)], liver: [V(-.07, .92, .07), V(-.05, 1.03, .06)], brain: [V(.02, 1.0, .02), V(.03, 1.25, 0), V(0, 1.6, .01)], kidneys: [V(.02, .9, 0), V(.07, .97, -.05)] }[to] || [V(0, .86, .08)])]);
+    const ways = !fl ? [] : fl.to === 'muscles' ? [path('muscles'), path('muscles2')] : [path(fl.to)];
+    return { w, sub: { c: V(0, F[0], 0), w: F[1], h: F[2] }, eye: V(.12, .06, 1), anchor: n => (n === 'muscles' ? w.userData.mus[0] : org[n])?.getWorldPosition(V()),
+      frame(s) {
+        pose(p, 'stand', 1); p.rotation.y = .22 * Math.sin(s.t * .8);
+        for (const [n, g] of Object.entries(org)) { const at = o.organsAt?.[n] ?? 0, on = hi.includes(n) ? smooth(s.since(at) / .4) : 0, dim = hi.length ? .28 : .85; const beat = n === 'heart' ? 1 + .09 * Math.pow(Math.abs(Math.sin(s.t * 3.6)), 6) : n === 'lungs' ? 1 + .05 * Math.sin(s.t * 1.8) : 1;
+          g.scale.setScalar(beat * (1 + on * (.1 + .05 * Math.sin(s.t * 5)))); g.traverse(m => { if (!m.isMesh || !m.userData.c) return; m.material.opacity = lerp(dim, 1, on); m.material.emissive.copy(m.userData.c); m.material.emissiveIntensity = on * (lookId() === 'cinema' ? .12 : .34) * (1 + .5 * Math.sin(s.t * 5)); }); }
+        const ma = o.muscles || hi.includes('muscles') ? smooth(s.since(o.musclesAt ?? 0) / .5) : 0; for (const m of w.userData.mus) { m.visible = ma > 0; m.scale.set(ma * (1 + .12 * Math.sin(s.t * 6)), 1, ma); }
+        if (f) { const q = s.since(fl.at ?? 0); for (let i = 0; i < 260; i++) { const u = (q * .16 + i / 130) % 1, live = i < 130 * ways.length && q > 0 && q * .16 + i / 130 - 1 > 0 - (q * .16 > .99 ? 9 : 1 - 0) && (i / 130) % 1 < 1 && u <= q * .55; if (!live) { put(f, i, 0, 0, 0, 0); continue; } const c = ways[Math.floor(i / 130)].getPoint(u); put(f, i, c.x + (rnd(i) - .5) * .03, c.y + (rnd(i + 3) - .5) * .03, c.z + (rnd(i + 7) - .5) * .03, .7 + rnd(i) * .7, s.t * 2 + i); } done(f); w.updateMatrixWorld(); }
+      } };
+  },
+  vessel(o) {
+    const w = group(), curve = new THREE.CatmullRomCurve3([V(0, 0, 4), V(0, 0, 0), V(.5, .3, -6), V(-.2, .9, -12), V(-1.6, .5, -20)]), geo = new THREE.TubeGeometry(curve, 160, 1.45, 40), P = geo.attributes.position, n = geo.attributes.normal;
+    for (let i = 0; i < P.count; i++) { const k = .07 * Math.sin(P.getZ(i) * 3 + 2 * P.getX(i)) * Math.sin(P.getY(i) * 4); P.setXYZ(i, P.getX(i) + n.getX(i) * k, P.getY(i) + n.getY(i) * k, P.getZ(i) + n.getZ(i) * k); } geo.computeVertexNormals();
+    const wall = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: { info: '#ff9c92', story: '#f0665f', xray: '#a8323f', cinema: '#8c1328' }[lookId()], side: THREE.BackSide, roughness: .45 })); wall.receiveShadow = false; w.add(wall);
+    const cells = new THREE.InstancedMesh(redCell(), mat('#e02b36', { rough: .35 }), 80), su = sugar(.085); w.add(cells, su); const lamp = new THREE.PointLight('#ffd9c0', 14, 16); lamp.position.set(.4, .7, 2.2); w.add(lamp); const deep = new THREE.PointLight('#ff6a4a', 26, 18); deep.position.set(0, .8, -9); w.add(deep);
+    const lane = (i, t, sp) => { const u = (rnd(i) + t * sp * (.8 + .4 * rnd(i + 50))) % 1, c = curve.getPoint(1 - u), a = rnd(i + 9) * 6.283 + t * .15, q = .25 + .85 * Math.sqrt(rnd(i + 31)); return [c.x + Math.cos(a) * q, c.y + Math.sin(a) * q, c.z]; };
+    return { w, inside: true, sub: { c: V(0, 0, 0), w: 2, h: 2 }, eye: V(0, 0, 1), frame(s, cam) {
+      const L = level(s, o); for (let i = 0; i < 80; i++) put(cells, i, ...lane(i, s.t, .055), .95 + .35 * rnd(i + 4), s.t * .8 + i); done(cells);
+      for (let i = 0; i < 260; i++) put(su, i, ...lane(i + 400, s.t, .065), smooth(L * 260 - i) * (.6 + rnd(i) * .8), s.t * 1.6 + i); done(su);
+      cam.position.set(.12 * Math.sin(s.t * .7), .1 * Math.cos(s.t * .6), 3.1 - s.t * .06); cam.lookAt(.1, .15, -4); } };
+  },
+  muscle(o) {
+    // portrait cut-away: blood above, cell doors in the middle, working muscle below
+    const w = group(), at = o.at ?? 0, su = sugar(.075), cells = new THREE.InstancedMesh(redCell(), mat('#e02b36', { rough: .35 }), 26); w.add(su, cells, box(9, 6, .1, mat('#7c1d2c'), 0, 3.3, -1.2, .02), box(9, 7, .1, mat('#5b1a33'), 0, -3.2, -1.2, .02));
+    const gx = [-.92, 0, .92], doors = []; for (let i = -14; i <= 14; i++) { const x = i * .19; if (gx.some(g => Math.abs(g - x) < .2)) continue; for (const [y, d] of [[.44, 1], [.12, -1]]) w.add(ball(.09, mat('#ffb3a7'), x, y, 0), cyl(.018, .018, .16, mat('#ffd9c7'), x, y - d * .1, 0)); }
+    for (const x of gx) { const a = pill(.095, .42, mat('#34d17c', { glow: .25 }), x - .1, .28, .05), b = pill(.095, .42, mat('#34d17c', { glow: .25 }), x + .1, .28, .05); w.add(a, b); doors.push([a, b, x]); }
+    const fib = [0, 1, 2, 3].map(i => { const g = group(), y = -.55 - i * .48; const f = pill(.215, 3.4, mat(i % 2 ? '#d64545' : '#e25555'), 0, 0, 0); f.rotation.z = Math.PI / 2; g.add(f); for (let k = -9; k <= 9; k++) { const r = ring(.217, .012, mat('#ffc2b5'), k * .2, 0, 0); r.rotation.y = Math.PI / 2; r.userData.k = k; g.add(r); } g.position.set(0, y, -.15); w.add(g); return g; });
+    return { w, sub: { c: V(0, .12, 0), w: 2.5, h: 3.5 }, eye: V(.1, .1, 1), frame(s) {
+      const k = s.since(at), open = smooth(k / .7); doors.forEach(([a, b, x], i) => { const q = open * (.115 + .012 * Math.sin(s.t * 4 + i)); a.position.x = x - .1 - q; b.position.x = x + .1 + q; });
+      fib.forEach((g, i) => { const c = open * (.5 + .5 * Math.sin(s.t * 5 + i * .5)); g.scale.set(1 - .07 * c, 1 + .13 * c, 1 + .13 * c); });
+      for (let i = 0; i < 26; i++) put(cells, i, ((rnd(i) * 5 + s.t * .55) % 5) - 2.5, .85 + 1.15 * rnd(i + 8), -.45 - .3 * rnd(i + 3), .95, s.t + i); done(cells);
+      for (let i = 0; i < 260; i++) { if (i >= 72) { put(su, i, 0, 0, 0, 0); continue; } const x0 = ((rnd(i + 60) * 4.4 + s.t * .4 * (1 - open)) % 4.4) - 2.2, y0 = .78 + 1.25 * rnd(i + 90), g = gx[i % 3], q = clamp((k - .5 - i * .055) / 1.7), a = smooth(q / .4), b = smooth((q - .4) / .6); let x = lerp(x0, g, a), y = lerp(y0, .75, a); if (q > .4) { x = g + (rnd(i) - .5) * 1.5 * b; y = lerp(.75, -.5 - 1.4 * rnd(i + 5), b); } put(su, i, x, y + .025 * Math.sin(s.t * 3 + i), .18, q >= 1 ? Math.max(0, 1 - (k - 2.2 - i * .055) / 1.2) : 1, s.t * 1.5 + i); } done(su); } };
+  },
+  food(o) {
+    const w = group(), n = o.items.length, two = n === 2, xs = n === 1 ? [[0, 0]] : two ? [[-.72, 0], [.72, 0]] : n === 3 ? [[0, .78], [-.72, -.72], [.72, -.72]] : [[-.72, .78], [.72, .78], [-.72, -.72], [.72, -.72]];
+    const it = o.items.map((q, i) => { const base = group(), t = THINGS[q.name](q.n); const b = new THREE.Box3().setFromObject(t), z = b.getSize(V()), k = Math.min(1.05 / Math.max(z.x, z.z * .8), 1.08 / z.y) * (n === 1 ? 1.25 : n > 2 ? .82 : 1); t.scale.multiplyScalar(k); t.position.y = -b.min.y * k + (t.position.y * k - t.position.y); base.add(t, cyl(.62 * (n === 1 ? 1.25 : 1), .68 * (n === 1 ? 1.25 : 1), .1, mat({ good: look().good, bad: look().bad }[q.tone] || '#ffffff', { env: !q.tone }), 0, -.05, 0, 64)); base.position.set(xs[i][0], xs[i][1] - (n > 2 ? .35 : .35), 0); w.add(base); return { base, t, q }; });
+    return { w, sub: { c: V(0, n > 2 ? .15 : .15, 0), w: n === 1 ? 1.95 : 2.75, h: n === 1 ? 1.9 : n > 2 ? 3.2 : 1.75 }, eye: V(0, .42, 1), slots: xs, anchor: i => it[i].base.getWorldPosition(V()),
+      frame(s) { it.forEach(({ base, t, q }, i) => { const p = pop(s.since(q.at ?? 0) / .45 + (s.t > 0 && !q.at ? .15 : 0)); base.visible = p > 0; base.scale.setScalar(Math.max(.001, p)); t.rotation.y = .45 * Math.sin(s.t * .9 + i) + (n === 1 ? s.t * .25 : 0); t.userData.tick?.(s.t); t.children.forEach(c => c.userData.tick?.(s.t)); }); } };
+  },
+  // quiet backdrop for cards, lists and graphs
+  studio(o) {
+    const w = group(), names = o.items?.length ? o.items.map(x => x.name ?? x) : []; const b = [...Array(9)].map((_, i) => { const m = names.length ? THINGS[names[i % names.length]]() : ball(.3 + .25 * rnd(i), mat([look().accent, look().cool, look().bad][i % 3], { env: 1 }), 0, 0, 0); const g = group(m); g.position.set((rnd(i + 1) - .5) * 3.4, 2.6 - i * .66, -1.5 - rnd(i + 2) * 1.5); g.scale.setScalar(names.length ? .55 : .7); w.add(g); return g; });
+    return { w, sub: { c: V(0, 0, 0), w: 2.4, h: 3 }, eye: V(0, 0, 1), frame(s) { b.forEach((g, i) => { g.rotation.set(.3 * Math.sin(s.t * .6 + i), s.t * .3 + i, .2); g.position.y = 2.6 - i * .66 + .09 * Math.sin(s.t + i * 2); }); } };
+  },
+};
+export const VISUAL_KINDS = Object.keys(KINDS);
+
+export function buildWorld(visual, half) {
+  const make = KINDS[visual.kind]; if (!make) throw new Error('unknown visual ' + visual.kind);
+  const k = make({ ...visual, half }), scene = new THREE.Scene(); outline(k.w); scene.add(k.w);
+  // above a card there is only room for the upper body, or for food seen closer
+  if (half && visual.kind === 'person' && visual.act !== 'sleep') k.sub = { c: V(0, k.sub.h > 1.7 ? 1.22 : .98, 0), w: 1.2, h: k.sub.h > 1.7 ? 1.08 : 1.0 }; if (half && visual.kind === 'food') k.sub = { c: V(0, .12, 0), w: k.sub.w * .86, h: visual.items.length > 2 ? 2.9 : 1.3 };
+  if (visual.kind !== 'vessel' || lookId() !== 'story') lights(scene, 4); else { scene.add(new THREE.AmbientLight('#ffe9e0', 1.6)); }
+  const flat = lookId() === 'info', cam = new THREE.PerspectiveCamera(k.inside ? 62 : flat ? 14 : 27, 1080 / 1920, .05, 80), eye = k.eye.clone().normalize(), tan = Math.tan(cam.fov * Math.PI / 360);
+  if (lookId() === 'cinema') scene.fog = new THREE.Fog('#0a0618', k.inside ? 5 : 1e3, k.inside ? 17 : 1e4);
+  return { scene, cam, anchor: k.anchor, slots: k.slots,
+    frame(s, rect) {
+      if (k.inside) k.frame(s, cam);
+      else { k.frame(s); const h = (rect[1] - rect[0]) / 1920, push = 1 + .16 * (1 - ease(s.t / .7)) - .05 * clamp(s.t / Math.max(4, s.dur)), d = Math.max(k.sub.h / (2 * tan * h), k.sub.w / (2 * tan * (1080 / 1920) * .94)) * push;
+        const a = .05 * Math.sin(s.t * .45), e = eye.clone().applyAxisAngle(V(0, 1, 0), a); cam.position.copy(k.sub.c).addScaledVector(e, d); cam.lookAt(k.sub.c); cam.setViewOffset(1080, 1920, 0, 960 - (rect[0] + rect[1]) / 2, 1080, 1920); }
+      cam.updateMatrixWorld(); scene.updateMatrixWorld();
+    },
+    project(v) { const q = v.clone().project(cam); return [(q.x + 1) * 540, (1 - q.y) * 960]; } };
+}

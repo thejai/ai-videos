@@ -1,0 +1,36 @@
+{
+  "topic": "Khaane ke baad 10 minute walk",
+  "key_idea": "A short walk after a meal lets the leg muscles use some of the sugar that is entering the blood, so the rise is smaller.",
+  "end_title": "Aaj raat khaane ke baad *10 minute walk*",
+  "sources": [
+    { "id": "reynolds", "title": "Advice to walk after meals is more effective for lowering postprandial glycaemia in type 2 diabetes than advice that does not specify timing", "publisher": "Diabetologia", "year": 2016, "url": "https://pubmed.ncbi.nlm.nih.gov/27747394/" },
+    { "id": "buffey", "title": "Interrupting prolonged sitting with standing and light walking: systematic review and meta-analysis", "publisher": "Sports Medicine", "year": 2022, "url": "https://pubmed.ncbi.nlm.nih.gov/35147898/" },
+    { "id": "ada", "title": "Get Active!", "publisher": "American Diabetes Association", "year": 2025, "url": "https://diabetes.org/health-wellness/fitness" },
+    { "id": "cdc", "title": "Get Active", "publisher": "CDC", "year": 2024, "url": "https://www.cdc.gov/diabetes/living-with/physical-activity.html" }
+  ],
+  "facts": [
+    { "claim": "In a randomised crossover trial of 41 adults with type 2 diabetes, 10 minutes of walking after each main meal gave about 12% lower blood sugar after meals than one 30 minute walk a day.", "sources": ["reynolds"] },
+    { "claim": "Light walking breaks lower blood sugar after a meal compared with continued sitting.", "sources": ["buffey"] },
+    { "claim": "Muscles take up and use blood sugar during activity.", "sources": ["ada", "cdc"] },
+    { "claim": "People who use insulin or some diabetes medicines can get low blood sugar from activity and should ask their doctor.", "sources": ["ada"] }
+  ],
+  "scenes": [
+    { "title": "Khaana khaya aur *seedha sofa?*", "visual": { "kind": "person", "who": "uncle", "act": "phone", "place": "sofa" },
+      "lines": [ { "say": "खाना खाया, और सीधा सोफ़े पर?", "cap": "Khaana khaya, aur seedha sofe par?", "sfx": "boom" }, { "say": "रुको! बस दस मिनट का एक काम कर लो।", "cap": "Ruko! Bas 10 minute ka ek kaam kar lo." } ] },
+    { "title": "Pet ke *andar*", "visual": { "kind": "body", "focus": "belly", "organs": ["stomach", "intestine"], "organsAt": { "intestine": 1 }, "flow": { "to": "liver", "at": 0 }, "labels": [ { "organ": "stomach", "text": "Pet", "at": 0 }, { "organ": "intestine", "text": "Aant", "at": 1 } ] },
+      "lines": [ { "say": "रोटी और चावल पचकर शुगर बनते हैं।", "cap": "Roti aur chawal pachkar sugar bante hain." }, { "say": "आँत से ये शुगर ख़ून में जाती है।", "cap": "Aant se ye sugar khoon mein jaati hai." } ] },
+    { "title": "Khoon mein *sugar badhi*", "visual": { "kind": "vessel", "from": 0.12, "to": 0.95, "at": 0 }, "over": { "kind": "meter", "from": 0.2, "to": 0.9, "at": 0, "label": "Blood sugar" }, "source": "Sports Medicine 2022",
+      "lines": [ { "say": "इसलिए खाने के बाद ब्लड शुगर ऊपर जाती है।", "cap": "Isliye khaane ke baad blood sugar upar jaati hai.", "sfx": "heartbeat" }, { "say": "बैठे रहो, तो और बढ़ सकती है।", "cap": "Baithe raho, to aur badh sakti hai." } ] },
+    { "title": "Ab bas *10 minute* chalo", "visual": { "kind": "person", "who": "uncle", "act": "walk", "place": "park" }, "over": { "kind": "timer", "value": 10, "unit": "min", "at": 0 },
+      "lines": [ { "say": "अब खाने के बाद, दस मिनट आराम से चलो।", "cap": "Ab khaane ke baad, 10 minute aaram se chalo.", "sfx": "ding" } ] },
+    { "title": "Muscles ne *sugar li*", "visual": { "kind": "muscle", "at": 0 },
+      "lines": [ { "say": "चलते ही पैरों की मसल्स ख़ून से शुगर खींचती हैं,", "cap": "Chalte hi pairon ki muscles khoon se sugar kheenchti hain," }, { "say": "और उससे एनर्जी बनाती हैं।", "cap": "aur usse energy banati hain." } ] },
+    { "title": "Fark *dekho*", "visual": { "kind": "person", "who": "uncle", "act": "point", "place": "studio" }, "over": { "kind": "curve", "series": [ { "label": "Baithe rahe", "peak": 0.96, "tone": "bad", "at": 0 }, { "label": "10 min walk", "peak": 0.62, "tone": "good", "at": 1 } ] }, "source": "Sports Medicine 2022",
+      "lines": [ { "say": "बैठे रहे, तो शुगर का पहाड़ ऊँचा।", "cap": "Baithe rahe, to sugar ka pahaad ooncha." }, { "say": "चल लिए, तो पहाड़ छोटा।", "cap": "Chal liye, to pahaad chhota.", "sfx": "ding" } ] },
+    { "title": "Study mein *kya mila?*", "visual": { "kind": "food", "items": [ { "name": "shoe" }, { "name": "thali" } ] }, "over": { "kind": "stat", "value": "12%", "tone": "good", "label": "kam sugar khaane ke baad, din mein ek baar *30 min walk* ke mukable", "at": 1 }, "source": "Diabetologia 2016, 41 log, type 2 diabetes",
+      "lines": [ { "say": "टाइप टू डायबिटीज़ वालों ने, हर खाने के बाद दस मिनट वॉक की।", "cap": "Type 2 diabetes walon ne, har khaane ke baad 10 minute walk ki." }, { "say": "खाने के बाद की शुगर, एक बार की तीस मिनट वॉक से क़रीब बारह प्रतिशत कम रही।", "cap": "Khaane ke baad ki sugar, ek baar ki 30 minute walk se kareeb 12% kam rahi.", "sfx": "ding" } ] },
+    { "title": "Dawa lete ho? *Pehle poochho*", "visual": { "kind": "person", "who": "aunty", "act": "think", "place": "dining" },
+      "lines": [ { "say": "इंसुलिन या शुगर की दवा लेते हो, तो पहले डॉक्टर से पूछ लो।", "cap": "Insulin ya sugar ki dawa lete ho, to pehle doctor se poochh lo." } ] }
+  ],
+  "post": { "hook": "Khaane ke baad seedha sofa? Pehle ye 10 minute dekho 👇", "value": "Khaane ke baad halki walk mein pairon ki muscles khoon ki sugar istemaal karti hain, isliye sugar kam badhti hai. Raat ke khaane se shuru karo.", "question": "Aap khaane ke baad kya karte ho: walk ya sofa? Comment mein batao.", "hashtags": "#bloodsugar #walking #healthtips #hinglish #diabetesawareness" }
+}

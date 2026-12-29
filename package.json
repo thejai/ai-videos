@@ -1,0 +1,21 @@
+{
+  "name": "health-reels",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Health topic in, vertical reel out: script, animation, voice and captions.",
+  "engines": { "node": ">=22.21" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "reel": "node src/cli.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource/anton": "^5",
+    "@fontsource/baloo-2": "^5",
+    "@fontsource/poppins": "^5",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}

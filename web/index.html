@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health Reels</title>
+<style>
+:root{--ink:#1d2b2a;--soft:#5d6f6c;--line:#d9e2dc;--bg:#f3f6f1;--card:#fff;--go:#0f766e;--bad:#b42318;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}[hidden]{display:none!important}
+header{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;padding:22px clamp(16px,4vw,44px) 0}h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 12px}
+main{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:24px;padding:20px clamp(16px,4vw,44px) 60px}@media(max-width:860px){main{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}.muted{color:var(--soft);font-size:14px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #b9c7c0;border-radius:9px;background:#fff;color:inherit}textarea{resize:vertical}label{display:block;font-weight:600;margin:12px 0 5px}
+button{font:inherit;font-weight:600;border:1px solid #b9c7c0;background:#fff;color:inherit;border-radius:9px;padding:10px 16px;cursor:pointer}button.go{background:var(--go);border-color:var(--go);color:#fff}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.list button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;font-weight:500;padding:10px 4px}.list button:hover,.list button[aria-current=true]{color:var(--go)}.list small{color:var(--soft);display:block}
+.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.looks button{text-align:left}.looks button[aria-pressed=true]{border:2px solid var(--go);background:#e8f5f2}.looks small{display:block;font-weight:400;color:var(--soft)}
+#sheet{width:100%;border-radius:10px;margin-top:14px;display:block}.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}video{width:100%;border-radius:12px;background:#000;aspect-ratio:9/16}
+.line{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}@media(max-width:560px){.line{grid-template-columns:1fr}}.sc{margin-top:16px;font-weight:600}
+#job{position:sticky;top:0;z-index:2;background:#12312e;color:#fff;padding:12px clamp(16px,4vw,44px)}#job progress{width:100%;height:8px;accent-color:#f59e0b}.err{color:var(--bad);white-space:pre-wrap}.warn{background:#fff4dc;border:1px solid #e9c46a;border-radius:10px;padding:12px;margin:12px 0}main>*{min-width:0}pre{overflow-wrap:anywhere;white-space:pre-wrap;font:inherit;margin:0}a{color:var(--go)}
+</style>
+<div id="job" role="status" hidden><span></span><progress max="1"></progress></div>
+<header><h1>Health Reels</h1><span class="muted">Topic do, look chuno, reel lo.</span></header>
+<main><div>
+<section class="box"><h2>Nayi reel</h2><label for="topic">Topic</label><textarea id="topic" rows="2" placeholder="Jaise: raat ko phone aur neend"></textarea><label for="notes">Khaas baat (optional)</label><textarea id="notes" rows="2"></textarea><p class="row"><button class="go" id="write">Script banao</button><button id="more">Naye ideas</button></p><p class="muted" id="nokey" hidden>Nayi script ke liye Claude API key chahiye. README mein tareeka hai.</p><p class="err" id="err" role="alert"></p><div class="list" id="ideas"></div></section>
+<section class="box"><h2>Meri reels</h2><div class="list" id="reels"></div></section></div>
+<div id="open" hidden><section class="box"><h2 id="name"></h2><p class="muted" id="idea"></p><div class="warn" id="doubt" hidden></div>
+<div class="looks" id="looks"></div><img id="sheet" alt="Is look mein saare scenes" hidden><p class="muted" id="nosheet">Abhi drawing nahi bani. "Preview banao" dabao.</p>
+<label for="voice">Voice</label><select id="voice"></select><p class="muted" id="novoice" hidden>ElevenLabs key set nahi hai, isliye uski voices abhi nahi chalengi.</p><p class="row"><button class="go" id="make">Video banao</button><button id="draw">Preview banao</button></p><p class="err" id="err2" role="alert"></p></section>
+<section class="box" id="vbox"><h2>Videos</h2><div class="vids" id="vids"></div></section>
+<section class="box"><h2>Script</h2><p class="muted">Baayein: caption. Daayein: jo voice bolegi.</p><div id="script"></div><p><button id="save">Script save karo</button></p></section>
+<section class="box"><h2>Facts aur sources</h2><div id="facts"></div></section>
+<section class="box"><h2>Instagram caption</h2><pre id="post"></pre><p><button id="copy">Copy karo</button></p></section></div></main>
+<script>
+const $=s=>document.querySelector(s),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};let S,cur,look='story',busy=false;
+const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const safe=(where,f)=>async()=>{where.textContent='';try{await f()}catch(e){where.textContent=e.message}};
+async function follow(j,then){busy=true;lock();$('#job').hidden=false;try{while(true){$('#job span').textContent=j.note||'';$('#job progress').value=j.progress||0;if(j.state==='done'){await then?.(j.result);break}if(j.state==='failed')throw Error(j.error);await new Promise(r=>setTimeout(r,1000));j=await api('/api/job?id='+j.id)}}finally{busy=false;$('#job').hidden=true;lock();await load()}}
+const lock=()=>{for(const b of ['#write','#more','#make','#draw','#save'])$(b).disabled=busy||((b==='#write'||b==='#more')&&!S?.keys.claude)};
+const showIdeas=list=>$('#ideas').replaceChildren(...list.map(i=>el('button',{onclick(){$('#topic').value=i.topic;$('#topic').focus()}},i.topic,el('small',{textContent:i.why||i.category}))));
+async function load(){S=await api('/api/state');$('#nokey').hidden=S.keys.claude;$('#novoice').hidden=S.keys.voice;if(!$('#ideas').children.length)showIdeas(S.ideas);
+$('#reels').replaceChildren(...S.reels.map(r=>{const b=el('button',{onclick:()=>open(r.slug)},r.topic,el('small',{textContent:r.videos?r.videos+' video':'Script ready'}));b.setAttribute('aria-current',r.slug===cur);return b}));
+if(!$('#voice').children.length){$('#voice').append(...S.voices.map(v=>el('option',{value:v.id,textContent:v.name})));if(!S.keys.voice)$('#voice').value=S.voices.find(v=>v.id==='local')?'local':'silent'}lock()}
+async function open(slug){const d=await api('/api/reel?slug='+slug),r=d.reel;cur=slug;$('#open').hidden=false;$('#name').textContent=r.topic;$('#idea').textContent=r.key_idea;$('#post').textContent=d.post;$('#err2').textContent='';
+const w=[...(r.review?.doubts||[])];if(r.edited)w.push('Script haath se badli gayi hai. Facts dobara dekh lo.');$('#doubt').hidden=!w.length;$('#doubt').replaceChildren(el('b',{textContent:'Post karne se pehle dekho:'}),...w.map(x=>el('div',{textContent:x})));
+const pic=()=>{$('#sheet').hidden=!d.sheets[look];$('#nosheet').hidden=!!d.sheets[look];if(d.sheets[look])$('#sheet').src=d.sheets[look];[...$('#looks').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===look))};
+$('#looks').replaceChildren(...Object.entries(S.looks).map(([id,l])=>{const b=el('button',{onclick(){look=id;pic()}},l.name,el('small',{textContent:l.about}));b.dataset.id=id;return b}));pic();
+$('#vbox').hidden=!d.videos.length;$('#vids').replaceChildren(...d.videos.map(v=>el('div',{},el('video',{src:v.url,controls:true,preload:'metadata',playsInline:true}),el('div',{className:'row'},el('span',{textContent:S.looks[v.look]?.name||''}),el('a',{href:v.url,download:slug+'-'+v.look+'.mp4',textContent:'Download'})))));
+$('#script').replaceChildren(...r.scenes.flatMap((s,i)=>[el('div',{className:'sc',textContent:(i+1)+'. '+(s.title||'').replace(/\*/g,'')}),...s.lines.map((l,k)=>{const a=el('textarea',{rows:2,value:l.cap}),b=el('textarea',{rows:2,value:l.say});a.setAttribute('aria-label','Caption');b.setAttribute('aria-label','Voice');const x=el('div',{className:'line'},a,b);x.dataset.s=i;x.dataset.l=k;return x})]));
+$('#facts').replaceChildren(...r.facts.map(f=>el('p',{},f.claim,el('br'),...f.sources.flatMap(id=>{const s=r.sources.find(x=>x.id===id);return s?[el('a',{href:/^https:/.test(s.url)?s.url:'#',target:'_blank',rel:'noreferrer',textContent:s.publisher+' '+s.year}),' ']:[]}))));await load()}
+$('#write').onclick=safe($('#err'),async()=>follow(await api('/api/write',{topic:$('#topic').value,notes:$('#notes').value}),r=>open(r.slug)));
+$('#more').onclick=safe($('#err'),async()=>follow(await api('/api/ideas',{}),showIdeas));
+const save=()=>api('/api/lines',{slug:cur,lines:[...document.querySelectorAll('.line')].map(x=>({s:+x.dataset.s,l:+x.dataset.l,cap:x.children[0].value,say:x.children[1].value}))});
+$('#save').onclick=safe($('#err2'),async()=>{await save();await open(cur)});
+$('#draw').onclick=safe($('#err2'),async()=>{const c=cur;await save();await follow(await api('/api/preview',{slug:c}),()=>open(c))});
+$('#make').onclick=safe($('#err2'),async()=>{const c=cur;await save();await follow(await api('/api/render',{slug:c,look,voice:$('#voice').value}),()=>open(c))});
+$('#copy').onclick=async()=>{await navigator.clipboard.writeText($('#post').textContent);$('#copy').textContent='Copy ho gaya';setTimeout(()=>$('#copy').textContent='Copy karo',1500)};
+load().then(async()=>{if(S.reels[0])await open(S.reels[0].slug);if(S.jobs[0])follow(S.jobs[0],()=>cur&&open(cur)).catch(e=>$('#err').textContent=e.message)});
+</script></html>
