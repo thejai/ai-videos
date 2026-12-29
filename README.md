@@ -17,6 +17,7 @@ npm start                # http://localhost:4600 kholo, phir Settings mein keys 
 ## Website mein kya hai
 - **Today**: aaj ki reels aur har series ka haal
 - **Generator / Product reel**: nayi reel banao
+- **Daily posting**: bani hui reels ko din aur time do, download karo, "Mark posted" karo ya delete karo. Instagram Settings mein juda ho to "Post now", aur tick karne par apne aap post. Sirf wahi reel post hoti hai jo plan mein ho.
 - **Series**: ek vishay, roz ek reel. "Make next day" naya topic khud chunta hai aur reel par "Day N" lagta hai. Yeh button dabane par hi chalta hai, apne aap nahi.
 - **Topics**: ideas ki list, jo ban chuke unpar "Used"
 - **Products**: ek baar padha hua product, dobara link ke bina
