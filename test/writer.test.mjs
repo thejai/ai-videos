@@ -15,15 +15,15 @@ const listen = f => new Promise(ok => { const s = http.createServer((q, r) => { 
 test('writer: bad reel is sent back, made-up source is refused, doubts are corrected', { timeout: 900000 }, async () => {
   const good = loadReel('fruit-ya-juice'), long = structuredClone(good), fake = structuredClone(good), log = []; good.topic = 'zz test reel'; long.scenes[0].visual.items[0].name = 'pizza'; fake.sources[0].url = 'https://www.who.int/made-up/page';
   const search = { type: 'web_search_tool_result', tool_use_id: 's1', content: good.sources.map(s => ({ type: 'web_search_result', url: s.url, title: s.title, encrypted_content: 'x', page_age: null })) }, use = { type: 'server_tool_use', id: 's1', name: 'web_search', input: {} };
-  let write = 0, check = 0; const { s, url } = await listen((q, r, b) => {
+  let write = 0, check = 0, first = ''; const { s, url } = await listen((q, r, b) => {
     assert.deepEqual(b.tools.map(t => t.name).slice(0, 2), ['web_search', 'web_fetch']); assert.equal(b.fallbacks, 'default');
     if (b.tools.some(t => t.name === 'save_review')) { check++; return sse(r, [{ type: 'tool_use', id: 'r' + check, name: 'save_review', input: { problems: check === 1 ? ['line 3 is too strong'] : [] } }], 'tool_use'); }
-    write++; const last = b.messages.at(-1); if (write > 2) log.push(JSON.stringify(last.content));
+    first ||= b.messages[0].content; write++; const last = b.messages.at(-1); if (write > 2) log.push(JSON.stringify(last.content));
     if (write === 1) return sse(r, [use, search], 'pause_turn'); if (write === 2) assert.equal(last.role, 'assistant');
     sse(r, [{ type: 'tool_use', id: 'w' + write, name: 'save_reel', input: { reel: write === 2 ? long : write === 3 ? fake : good } }], 'tool_use'); });
   process.env.ANTHROPIC_API_KEY = 'test'; process.env.ANTHROPIC_BASE_URL = url; process.env.NO_PROXY = '127.0.0.1';
   const { write: run } = await import('../src/writer.mjs'); let slug;
-  try { slug = await run('zz test reel'); const saved = JSON.parse(fs.readFileSync(path.join(DRAFTS, slug + '.json'))); assert.equal(check, 2); assert.equal(write, 5); assert.deepEqual(saved.review.doubts, []); assert.match(log[0], /pizza/); assert.match(log[1], /not found in your searches/); assert.match(log[2], /too strong/); }
+  try { slug = await run('ZZ', '', () => {}, null, { id: 'zz-test', name: 'ZZ', about: 'x', total: 5, day: 2, done: ['old topic'] }); assert.equal(slug, 'zz-test-day-2'); const saved = JSON.parse(fs.readFileSync(path.join(DRAFTS, slug + '.json'))); assert.equal(check, 2); assert.equal(write, 5); assert.deepEqual(saved.review.doubts, []); assert.deepEqual(saved.series, { id: 'zz-test', name: 'ZZ', day: 2 }); assert.match(first, /day 2 of 5.*old topic/); assert.ok(Date.now() - Date.parse(saved.made) < 3e5); assert.match(log[0], /pizza/); assert.match(log[1], /not found in your searches/); assert.match(log[2], /too strong/); }
   finally { s.close(); if (slug) { fs.rmSync(path.join(DRAFTS, slug + '.json')); fs.rmSync(path.resolve('out', slug), { recursive: true, force: true }); } }
 });
 

@@ -54,10 +54,10 @@ const slugOf = t => { const base = t.toLowerCase().normalize('NFKD').replace(/[^
 export function saveReel(slug, reel) { fs.mkdirSync(DRAFTS, { recursive: true }); fs.writeFileSync(path.join(DRAFTS, slug + '.json'), JSON.stringify(reel, null, 1)); }
 
 /** Writes, draws in all looks, has the facts checked, and saves the draft. */
-export async function write(topic, notes = '', log = () => {}, item = null) {
-  const slug = slugOf(topic); let done, reviews = 0; log('Reading sources and writing');
-  await converse({ system: system(), tool: SAVE, rounds: 6, prompt: `TOPIC: ${topic}${notes ? `\nNOTES FROM THE PAGE OWNER: ${notes}` : ''}${item ? `\n\n${item.prompt}` : ''}`, handle: async ({ reel }, seen) => {
-    if (reel && typeof reel === 'object') { delete reel.product; if (item) reel.product = item.product; }   // the product part comes from the owner, never from the writer
+export async function write(topic, notes = '', log = () => {}, item = null, series = null) {
+  const slug = slugOf(series ? `${series.id} day ${series.day}` : topic); let done, reviews = 0; log('Reading sources and writing');
+  await converse({ system: system(), tool: SAVE, rounds: 6, prompt: `${series ? `This reel is day ${series.day} of ${series.total} of the daily series "${series.name}"${series.about ? `, which is about: ${series.about}` : ''}. Choose the topic yourself: one clear idea that fits the series and is different from every reel made so far: ${series.done.join('; ') || 'none yet'}. The program shows "Day ${series.day}" itself, so never say or write the day.` : `TOPIC: ${topic}`}${notes ? `\nNOTES FROM THE PAGE OWNER: ${notes}` : ''}${item ? `\n\n${item.prompt}` : ''}`, handle: async ({ reel }, seen) => {
+    if (reel && typeof reel === 'object') { delete reel.product; if (item) reel.product = item.product; delete reel.series; if (series) reel.series = { id: series.id, name: series.name, day: series.day }; reel.made = new Date().toISOString(); }   // the product part comes from the owner, never from the writer
     const bad = [...problems(reel), ...madeUpSources(reel, seen)]; if (bad.length) { log(`Correcting ${bad.length} things in the script`); return bad; }
     log('Drawing all looks'); const drawn = await preview(slug, reel); if (drawn.problems.length) { log('Correcting the layout'); return drawn.problems; }
     if (drawn.seconds > 62) return [`the reel is about ${drawn.seconds.toFixed(0)} seconds with the closing: make it shorter`];

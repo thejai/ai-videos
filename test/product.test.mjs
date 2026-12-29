@@ -31,5 +31,5 @@ test('photo and details without a link: background off, only proven claims reach
     p = await analyse({ details: 'fizz', photos: [fs.readFileSync(path.join(ROOT, 'reels/products/four-atoms-sugar-support/front.png')).toString('base64'), Buffer.from('not a picture').toString('base64')] });
     assert.equal(p.photo, 0); const b = brief(p.id, { photo: 0, problem: 'Lunch ke baad kursi', claims: [0, 1], answers: ['Sab'] }); assert.deepEqual(b.product.claims, ['jaldi ghulta hai']); assert.doesNotMatch(b.prompt.split('CLAIMS')[1], /sugar theek/); assert.match(b.prompt, /Kiske liye\? -> Sab/); assert.equal(imageType(fs.readFileSync(productImage(b.product.image))), 'image/png');
   } finally { s.close(); if (p) fs.rmSync(path.join(PRODUCTS, p.id), { recursive: true }); }
-  await assert.rejects(analyse({ link: 'http://127.0.0.1/x' }), /link nahi khula/);
+  await assert.rejects(analyse({ link: 'http://127.0.0.1/x' }), /link did not open/);
 });

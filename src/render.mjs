@@ -13,6 +13,7 @@ const TYPES = { '.png': 'image/png', '.html': 'text/html', '.js': 'text/javascri
 /** The reel plus its closing scene, which is the same for the whole page and comes from config.json. */
 export function complete(reel) {
   const c = config(), scenes = structuredClone(reel.scenes), last = scenes.at(-1);
+  if (reel.series && !scenes[0].tag) scenes[0].tag = { text: 'Day ' + reel.series.day, tone: 'cool' };
   const end = reel.product ? c.productEnd : c.end; scenes.push({ visual: last.visual, lines: end.map(l => ({ say: l.say, cap: l.cap, sfx: 'pop', pause: .12 })) });
   return { ...reel, scenes, end: { title: reel.end_title, buttons: end.map(({ icon, text, done }) => ({ icon, text, done })), handle: c.handle, disclaimer: reel.product && ['supplement', 'food'].includes(reel.product.kind) ? c.productDisclaimer : c.disclaimer, product: !!reel.product } };
 }
@@ -67,5 +68,5 @@ export async function render(slug, reel, lookId, voice, progress = () => {}) {
   } finally { await st.close(); }
   fs.rmSync(wav); fs.writeFileSync(path.join(dir, 'post.txt'), postText(reel)); fs.writeFileSync(path.join(dir, 'script.txt'), scriptText(reel)); progress(1); return { mp4, seconds: tl.seconds };
 }
-export const postText = r => { const c = config(), used = r.sources.map(s => `• ${s.title} (${s.publisher}, ${s.year}) ${s.url}`); return [r.post.hook, r.post.value, r.post.question, complete(r).end.disclaimer, 'Sources:\n' + used.join('\n'), r.product?.link ? `${r.product.name}: link bio mein` : '', c.handle, r.post.hashtags].filter(Boolean).join('\n\n') + '\n'; };
+export const postText = r => { const c = config(), used = r.sources.map(s => `• ${s.title} (${s.publisher}, ${s.year}) ${s.url}`); return [r.series && `Day ${r.series.day}: ${r.series.name}`, r.post.hook, r.post.value, r.post.question, complete(r).end.disclaimer, 'Sources:\n' + used.join('\n'), r.product?.link ? `${r.product.name}: link bio mein` : '', c.handle, r.post.hashtags].filter(Boolean).join('\n\n') + '\n'; };
 export const scriptText = r => { const full = complete(r); return `${r.topic}\n\n` + full.scenes.map((s, i) => `Scene ${i + 1}${s.title ? ': ' + s.title.replace(/\*/g, '') : ''}\n` + s.lines.map(l => `  ${l.cap}\n  (${l.say})`).join('\n')).join('\n\n') + '\n\nFacts\n' + r.facts.map(f => `- ${f.claim}\n  ${r.sources.filter(s => f.sources.includes(s.id)).map(s => `${s.title}, ${s.publisher} ${s.year}: ${s.url}`).join('\n  ')}`).join('\n') + '\n'; };

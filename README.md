@@ -15,10 +15,13 @@ npm start                # http://localhost:4600 kholo, phir Settings mein keys 
 - Keys kabhi chat ya GitHub mein mat daalo.
 
 ## Website mein kya hai
-- **Home**: kitni reels, videos, kya chal raha hai aur kya fail hua
-- **Health reel / Product reel**: nayi reel banao
-- **Meri reels**: dhoondo, Draft / Ready / Posted lagao, script badlo, video banao, download ya delete karo
+- **Today**: aaj ki reels aur har series ka haal
+- **Generator / Product reel**: nayi reel banao
+- **Series**: ek vishay, roz ek reel. "Make next day" naya topic khud chunta hai aur reel par "Day N" lagta hai. Yeh button dabane par hi chalta hai, apne aap nahi.
+- **Topics**: ideas ki list, jo ban chuke unpar "Used"
 - **Products**: ek baar padha hua product, dobara link ke bina
+- **Library**: saari reels, Draft / Ready / Posted, script badlo, video banao, download ya delete karo
+- **Calendar / Activity**: kis din kya bana aur post hua, kya fail hua
 - **Settings**: Claude aur ElevenLabs keys, page ka naam, disclaimer, voices
 
 ## Ek reel kaise banti hai
