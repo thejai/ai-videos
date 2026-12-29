@@ -55,29 +55,49 @@
   "voices": [
     {
       "name": "Monika",
-      "id": "kvQSb3naDTi3sgHwwBC1"
+      "id": "kvQSb3naDTi3sgHwwBC1",
+      "gender": "female",
+      "about": "warm, calm, good for health talk"
     },
     {
       "name": "Bunty",
-      "id": "FZkK3TvQ0pjyDmT8fzIW"
+      "id": "FZkK3TvQ0pjyDmT8fzIW",
+      "gender": "male",
+      "about": "friendly, energetic"
     },
     {
       "name": "Anika",
-      "id": "RABOvaPec1ymXz02oDQi"
+      "id": "RABOvaPec1ymXz02oDQi",
+      "gender": "female",
+      "about": "young, bright"
     },
     {
       "name": "Simran",
-      "id": "TRnaQb7q41oL7sV0w6Bu"
+      "id": "TRnaQb7q41oL7sV0w6Bu",
+      "gender": "female",
+      "about": "soft, caring"
     },
     {
       "name": "Nikita",
-      "id": "9w21nMuk8CWXIME31V1S"
+      "id": "9w21nMuk8CWXIME31V1S",
+      "gender": "female",
+      "about": "clear, serious"
     }
   ],
   "looks": {
     "story": {
       "name": "3D Cartoon",
       "about": "Colourful 3D characters at home",
+      "music": "warm"
+    },
+    "toon": {
+      "name": "Comic Cartoon",
+      "about": "Bright comic colours, bold ink lines",
+      "music": "light"
+    },
+    "clay": {
+      "name": "Clay",
+      "about": "Soft clay figures, pastel colours",
       "music": "warm"
     },
     "xray": {

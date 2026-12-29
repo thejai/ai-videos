@@ -1,0 +1,34 @@
+{
+  "made": "2026-12-29T09:00:00.000Z",
+  "topic": "Detox juice: liver aur kidney ka kaam",
+  "key_idea": "The liver and the kidneys clean the blood all day. A 2015 review found little solid evidence that detox diets remove toxins.",
+  "end_title": "Tumhara detox *andar hi hai*",
+  "auto": { "look": "toon", "voice": "Anika", "second": "Bunty" },
+  "sources": [
+    { "id": "nccih", "title": "Detoxes and Cleanses: What You Need To Know", "publisher": "NIH NCCIH", "year": 2025, "url": "https://www.nccih.nih.gov/health/detoxes-and-cleanses-what-you-need-to-know" },
+    { "id": "review", "title": "Detox diets for toxin elimination and weight management: a critical review of the evidence", "publisher": "J Hum Nutr Diet", "year": 2015, "url": "https://pubmed.ncbi.nlm.nih.gov/25522674/" },
+    { "id": "niddk", "title": "Your Kidneys & How They Work", "publisher": "NIH NIDDK", "year": 2018, "url": "https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work" }
+  ],
+  "facts": [
+    { "claim": "Healthy kidneys filter about half a cup of blood every minute and remove waste and extra water as urine.", "sources": ["niddk"] },
+    { "claim": "A 2015 review found little solid evidence that detox diets remove toxins or help with weight, and no randomised trials of commercial detox diets in people.", "sources": ["nccih", "review"] },
+    { "claim": "Weight lost on a juice or detox diet comes from few calories and often returns with normal eating.", "sources": ["nccih"] }
+  ],
+  "scenes": [
+    { "title": "Detox juice se *safai?*", "visual": { "kind": "buddy", "place": "studio", "cast": [ { "who": "juice", "act": "strong", "name": "Detox juice", "says": [0] }, { "who": "liver", "act": "idle", "name": "Liver", "at": 1, "says": [1], "emote": "angry", "then": { "act": "angry", "at": 1 } } ] },
+      "lines": [ { "say": "डिटॉक्स जूस का दावा, बॉडी की पूरी सफ़ाई!", "cap": "Detox juice ka daava, body ki poori safai!", "sfx": "boom" }, { "say": "अरे, ये तो मेरा काम है!", "cap": "Arre, ye to mera kaam hai!", "by": "second", "sfx": "pop" } ] },
+    { "title": "Liver *din raat* kaam par", "visual": { "kind": "buddy", "flow": "waste", "cast": [ { "who": "liver", "act": "work" } ] },
+      "lines": [ { "say": "लिवर दिन रात, ख़ून की चीज़ों को बदलता और साफ़ करता है।", "cap": "Liver din raat, khoon ki cheezon ko badalta aur saaf karta hai." } ] },
+    { "title": "Kidney ka *filter*", "visual": { "kind": "buddy", "flow": "water", "cast": [ { "who": "kidney", "act": "work", "then": { "act": "strong", "at": 1 } } ] }, "source": "NIH NIDDK",
+      "lines": [ { "say": "और किडनी, हर मिनट क़रीब आधा कप ख़ून फ़िल्टर करती है,", "cap": "Aur kidney, har minute kareeb aadha cup khoon filter karti hai,", "sfx": "whoosh" }, { "say": "और कचरा यूरिन में निकाल देती है।", "cap": "aur kachra urine mein nikaal deti hai.", "sfx": "ding" } ] },
+    { "title": "Dono *yahan* hain", "visual": { "kind": "body", "focus": "torso", "organs": ["liver", "kidneys"], "organsAt": { "kidneys": 0 }, "labels": [ { "organ": "liver", "text": "Liver", "at": 0 }, { "organ": "kidneys", "text": "Kidney", "at": 0 } ] },
+      "lines": [ { "say": "यानी तुम्हारा डिटॉक्स सिस्टम, अंदर पहले से है।", "cap": "Yaani tumhara detox system, andar pehle se hai." } ] },
+    { "title": "Study *kya kehti hai?*", "visual": { "kind": "buddy", "cast": [ { "who": "juice", "act": "talk", "then": { "act": "sad", "at": 1 } } ] }, "over": { "kind": "list", "items": [ { "text": "Toxins nikle? *Pakka saboot nahi*", "tone": "bad", "mark": "✗", "at": 0 }, { "text": "Wazan? Aksar *wapas aata hai*", "tone": "bad", "mark": "!", "at": 1 } ] }, "source": "NIH NCCIH, review 2015",
+      "lines": [ { "say": "रिव्यू में, डिटॉक्स डाइट से टॉक्सिन निकलने का पक्का सबूत नहीं मिला।", "cap": "Review mein, detox diet se toxin nikalne ka pakka saboot nahi mila." }, { "say": "और घटा हुआ वज़न, अक्सर वापस आ जाता है।", "cap": "Aur ghata hua wazan, aksar wapas aa jaata hai." } ] },
+    { "title": "Kidney ya sugar ki *bimari?*", "visual": { "kind": "person", "who": "woman", "act": "think", "place": "dining", "then": { "act": "point", "at": 1 } },
+      "lines": [ { "say": "किडनी या शुगर की बीमारी है,", "cap": "Kidney ya sugar ki bimari hai," }, { "say": "तो ऐसी डाइट से पहले, डॉक्टर से पूछो।", "cap": "to aisi diet se pehle, doctor se poochho." } ] },
+    { "title": "Liver ko *khush* rakho", "visual": { "kind": "buddy", "place": "park", "cast": [ { "who": "liver", "act": "happy", "name": "Liver" }, { "who": "water", "act": "wave", "name": "Paani" } ] },
+      "lines": [ { "say": "तो महँगे डिटॉक्स जूस की जगह, सादा खाना और पानी चुनो।", "cap": "To mehnge detox juice ki jagah, saada khaana aur paani chuno.", "sfx": "ding" } ] }
+  ],
+  "post": { "hook": "Detox juice peete ho? Pehle liver ki baat suno 😄", "value": "Liver aur kidney roz khoon saaf karte hain. Detox diet se toxin nikalne ka pakka saboot nahi mila.", "question": "Aapne kabhi detox juice try kiya?", "hashtags": "#detoxmyth #liver #kidney #healthfacts #hinglish" }
+}

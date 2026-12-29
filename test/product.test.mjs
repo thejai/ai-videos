@@ -17,10 +17,10 @@ test('a shop page is read', () => {
   assert.equal(p.title, 'Fizz & Co'); assert.equal(p.brand, 'B'); assert.equal(p.description, 'Good'); assert.deepEqual(p.images, ['https://s.com/p.png', 'https://s.com/a.jpg?x=1&y=2', 'https://s.com/img/two.webp?v=1']); assert.match(p.text, /Karela ₹99/); assert.doesNotMatch(p.text, /bad\(\)/); assert.equal(plain('a<br>b'), 'a\nb');
 });
 test('product reels: problem first, no promises, not a medicine', () => {
-  const r = () => loadReel('lunch-ke-baad-routine'), has = (x, re) => assert.match(problems(x).join('\n'), re); assert.deepEqual(problems(r()), []);
-  let x = r(); x.scenes[6].lines[0].cap = 'Isse sugar control mein rehti hai, roz piyo ise bhai log'; has(x, /promises an effect/);
-  x = r(); delete x.scenes[0].tag; delete x.scenes[1].tag; has(x, /highlight the problem/); x = r(); x.scenes.splice(0, 0, x.scenes.splice(6, 1)[0]); has(x, /too early/);
-  x = r(); x.scenes[7].lines[0].cap = 'Sugar ki goli lete ho, to pehle doctor se poochho.'; has(x, /no medicine/); x = r(); x.product.image = '../../.env'; has(x, /picture of the product/); x = r(); delete x.product; has(x, /no product/);
+  const r = () => loadReel('papa-ki-thakaan'), has = (x, re) => assert.match(problems(x).join('\n'), re); assert.deepEqual(problems(r()), []);
+  let x = r(); x.scenes[4].lines[0].cap = 'Isse sugar control mein rehti hai, roz piyo ise bhai log'; has(x, /promises an effect/);
+  x = r(); delete x.scenes[0].tag; delete x.scenes[1].tag; has(x, /highlight the problem/); x = r(); x.scenes.splice(0, 0, x.scenes.splice(4, 1)[0]); has(x, /too early/);
+  x = r(); x.scenes[5].lines[1].cap = 'Sugar ki goli lete ho, to pehle doctor se poochho.'; has(x, /no medicine/); x = r(); x.product.image = '../../.env'; has(x, /picture of the product/); x = r(); delete x.product; has(x, /no product/);
 });
 test('photo and details without a link: background off, only proven claims reach the writer', { timeout: 60000 }, async () => {
   const answer = { name: 'Test Fizz', brand: 'B', kind: 'supplement', fizzy: true, summary: 's', label: ['Karela'], claims: [{ text: 'sugar theek', quote: 'cures', risk: 'not allowed' }, { text: 'jaldi ghulta hai', quote: 'dissolves fast', risk: 'ok' }, { text: 'zz', quote: 'zz', risk: 'needs proof' }], cautions: [], problems: [{ title: 'Lunch ke baad kursi', why: 'w' }], photo: 9, questions: [{ question: 'Kiske liye?', options: ['Sab'] }] };

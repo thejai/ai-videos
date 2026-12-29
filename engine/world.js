@@ -1,12 +1,16 @@
 // Turns the "visual" of a scene into a 3D world with a camera. Every kind works in every look.
 import * as THREE from 'three';
-import { mat, ghost, outline, lights, look, lookId } from './look.js';
-import { V, rnd, group, ball, cyl, box, pill, ring, person, pack, pose, place, organ, ORGANS, THINGS } from './things.js';
+import { mat, ghost, outline, lights, look, lookId, vary } from './look.js';
+import { buddy, state, mixState } from './buddy.js';
+import { usual } from './emote.js';
+import { V, rnd, group, ball, cyl, box, pill, ring, person, pack, pose, act as perform, place, organ, ORGANS, THINGS, SITS, CAST } from './things.js';
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ease = x => 1 - Math.pow(1 - clamp(x), 3);
 export const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const pop = x => { x = clamp(x); return x === 0 ? 0 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); };
+/** Slow, fast, slow. */
+export const glide = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2; };
 export const lerp = (a, b, k) => a + (b - a) * k;
 
 const sugar = (r = .03) => new THREE.InstancedMesh(new THREE.OctahedronGeometry(r, 0), mat('#ffd23f', { glow: lookId() === 'info' ? .15 : .75, rough: .3 }), 260);
@@ -19,7 +23,7 @@ const redCell = () => { const p = []; for (let i = 0; i <= 14; i++) { const a = 
 const KINDS = {
   person(o) {
     const act = o.act || 'stand', where = o.place || 'studio', w = group(), p = person(o.who), set = o.half && where === 'studio' ? group() : place(where); w.add(set, p);
-    const side = act === 'walk' || act === 'run', sit = ['eat', 'phone', 'slouch', 'work'].includes(act); p.userData.ry = side ? 1.05 : o.turn ?? (sit ? .0 : .12);
+    const side = act === 'walk' || act === 'run', sit = SITS.includes(act); p.userData.ry = side ? 1.05 : o.turn ?? (sit ? .0 : .12);
     const J = p.userData.J, hold = (joint, thing, x, y, z, k, rx = 0) => { const t = THINGS[thing](); t.scale.setScalar(k); t.position.set(x, y, z); t.rotation.x = rx; J[joint].add(t); };
     if (act === 'phone') hold('arm3L', 'phone', -.1, -.16, .04, .24, .5); if (act === 'drink') hold('arm3R', o.thing || 'water', 0, -.12, .05, .2, 1.9); if (act === 'eat') hold('arm3R', 'roti', 0, -.08, .02, .11);
     // the product is part of the scene: on the table, or next to the person
@@ -27,8 +31,40 @@ const KINDS = {
     let sub = { c: V(0, .9, 0), w: 1.35, h: 1.95 }, eye = V(.35, .28, 1);
     if (sit) { sub = { c: V(0, .86, .1), w: 1.75, h: 1.6 }; eye = V(.38, .32, 1); }
     if (act === 'sleep') { p.position.set(0, .66, .72); sub = { c: V(0, .62, 0), w: 1.75, h: 1.9 }; eye = V(.5, .95, .95); }
-    if (act === 'happy') sub.h = 2.3; if (item) { const table = where === 'dining' || where === 'office'; sub = table ? { c: V(.12, 1.12, .2), w: 1.4, h: 1.5 } : { ...sub, w: 2, c: V(.22, sub.c.y, 0) }; }
-    return { w, sub, eye, frame(s) { if (item) { const k = pop((s.since(o.productAt ?? 0) - .05) / .4); item.visible = k > 0; item.scale.setScalar(Math.max(.001, k)); } pose(p, act, s.t + 1); if (act === 'sleep') p.position.set(0, .72, .74); if (act === 'phone' || act === 'slouch') p.position.z = where === 'sofa' ? .06 : 0; set.userData.scroll?.(s.t * (act === 'run' ? 3 : side ? 1.35 : 0)); } };
+    const next = o.then, tall = act === 'happy' || next?.act === 'happy'; if (tall) sub.h = 2.3; if (item) { const table = where === 'dining' || where === 'office'; sub = table ? { c: V(.12, 1.12, .2), w: 1.4, h: 1.5 } : { ...sub, w: 2, c: V(.22, sub.c.y, 0) }; }
+    return { w, sub, eye, frame(s) { if (item) { const k = pop((s.since(o.productAt ?? 0) - .05) / .4); item.visible = k > 0; item.scale.setScalar(Math.max(.001, k)); }
+      // the act grows out of a quiet pose, and a second act out of the first
+      const q = next ? s.since(next.at ?? 1) : -1, still = act === 'sleep' ? null : sit ? (act === 'work' ? 'phone' : 'work') : 'stand'; if (q > 0) perform(p, next.act, s.t + 1, act, glide(q / .6)); else perform(p, act, s.t + 1, still, still ? glide((s.t + .12) / .55) : 1); if (act === 'sleep') p.position.set(0, .72, .74); if (['phone', 'slouch', 'chat', 'weak'].includes(act)) p.position.z = where === 'sofa' ? .06 : 0; set.userData.scroll?.(s.t * (act === 'run' ? 3 : side ? 1.35 : 0)); },
+      heads: s => { const q = next ? s.since(next.at ?? 1) : -1, sc = V(); return [{ p: J.head.getWorldPosition(sc).add(V(0, .5, 0)), kind: q > 0 ? next.emote ?? usual[next.act] : o.emote ?? usual[act], t: q > 0 ? q - .3 : s.t - .4 }]; } };
+  },
+  // a family scene: two or three people, each with an own act; whoever speaks the line moves and opens the mouth
+  people(o) {
+    const w = group(), where = o.place || 'sofa', set = o.half && where === 'studio' ? group() : place(where), n = o.cast.length; w.add(set); let sat = 0, up = 0; const stands = o.cast.filter(c => !SITS.includes(c.act) && c.act !== 'sleep').length;
+    const sofa = where === 'sofa', table = where === 'dining' || where === 'office', cast = o.cast.map(c => {
+      const act = c.act || 'stand', sit = SITS.includes(act), go = act === 'walk' || act === 'run'; let x, z;
+      if (act === 'sleep') [x, z] = [0, 0]; else if (sit) [x, z] = sofa ? [n - stands > 1 ? [-.52, .52][sat++ % 2] : (sat++, stands ? -.4 : 0), .06] : [[0, 0], [-.95, -.1], [.95, -.1]][sat++ % 3];
+      else { const k = up++; if (sofa || table || where === 'bedroom') [x, z] = sofa ? [[.62, -1.15][k % 2] + (n - stands > 1 ? .5 : 0), .85] : where === 'bedroom' ? [[1.02, -1.02][k % 2], .7] : [[.86, -.88][k % 2], .12]; else { x = (k - (stands - 1) / 2) * (stands > 2 ? .82 : .98); z = go ? -.12 * (k % 2) : k % 2 ? -.08 : .05; } }
+      const p = person(c.who), hold = group(p), size = CAST[c.who]?.size ?? 1; hold.scale.setScalar(size); hold.position.set(x, sit ? .53 * (1 - size) : 0, z); w.add(hold); return { c, p, hold, act, sit, go, x, z }; });
+    const mid = cast.reduce((a, q) => a + q.x, 0) / n, span = Math.max(...cast.map(q => q.x)) - Math.min(...cast.map(q => q.x)); for (const q of cast) q.p.userData.ry = q.go ? 1.05 : q.act === 'sleep' ? 0 : n > 1 ? clamp((mid - q.x) * .75, -.5, .5) : .12;
+    const jump = cast.some(q => q.act === 'happy' || q.c.then?.act === 'happy'), low = cast.every(q => q.sit); let run = 0; if (cast.some(q => q.go)) run = cast.some(q => q.act === 'run') ? 3 : 1.35;
+    return { w, sub: { c: V(mid, low ? .86 : .9, .1), w: span + (table ? 1.25 : 1.05), h: jump ? 2.25 : low ? 1.6 : 1.95 }, eye: V(.12, .2, 1), anchor: i => cast[i]?.hold.getWorldPosition(V()),
+      frame(s) { cast.forEach((q, i) => { const c = q.c, t = s.t + 1 + i * 1.9, from = c.at ? s.since(c.at) : 9, k = glide(from / .5); q.hold.visible = from > 0; q.hold.position.x = q.x + (q.x >= mid ? 1 : -1) * 1.4 * (1 - k);
+          const nx = c.then ? s.since(c.then.at ?? 1) : -1, now = nx > 0 ? c.then.act : q.act, before = nx > 0 && nx < .6 ? q.act : null, say = (c.says || []).reduce((a, l) => { const d = s.since(l), L = s.lines[l]; return L ? Math.max(a, glide((d + .05) / .22) * (1 - glide((s.t - L.end) / .28))) : a; }, 0);
+          if (say > .01 && now !== 'sleep' && !q.go) perform(q.p, SITS.includes(now) ? 'chat' : 'talk', t, now, say); else if (before) perform(q.p, now, t, before, glide(nx / .6)); else perform(q.p, now, t, null, 1); if (q.act === 'sleep') q.p.position.set(0, .72, .74); });
+        set.userData.scroll?.(s.t * run); },
+      heads: s => cast.map(q => { const c = q.c, nx = c.then ? s.since(c.then.at ?? 1) : -1; return { p: q.p.userData.J.head.getWorldPosition(V()).add(V(0, .48 * q.hold.scale.x, 0)), kind: nx > 0 ? c.then.emote ?? usual[c.then.act] : c.emote ?? usual[q.act], t: nx > 0 ? nx - .3 : (c.at ? s.since(c.at) : s.t) - .5 }; }) };
+  },
+  // one or two cartoon characters with a face
+  buddy(o) {
+    const w = group(), two = o.cast.length > 1, set = o.half ? group() : place(o.place || 'inside'); w.add(set); let wide = 3.3;
+    const cast = o.cast.map((c, i) => { const b = buddy(c.who), x = two ? (i ? .74 : -.74) : 0, holder = group(b); holder.position.x = x; w.add(holder); return { b, holder, x, c, side: two ? (i ? 1 : -1) : (vary(2, 3) ? 1 : -1) }; });
+    if (!two) wide = fl0(cast[0].b.userData.w, o.flow);
+    const fl = o.flow, bits = fl && new THREE.InstancedMesh(fl === 'waste' ? new THREE.DodecahedronGeometry(.07, 0) : fl === 'sugar' ? new THREE.BoxGeometry(.11, .11, .11) : new THREE.SphereGeometry(.07, 14, 10), mat({ waste: '#7a5c3e', sugar: '#ffffff', water: '#5bb8ff' }[fl]), 60); if (bits) w.add(bits);
+    return { w, sub: { c: V(0, .86, 0), w: wide, h: two ? 2.1 : 2 }, eye: V(0, .1, 1), anchor: i => cast[i]?.holder.getWorldPosition(V()),
+      frame(s) { cast.forEach(({ b, holder, x, c, side }, i) => { const say = (c.says || []).reduce((a, l) => { const L = s.lines[l]; return L ? Math.max(a, glide((s.since(l) + .05) / .2) * (1 - glide((s.t - L.end) / .25))) : a; }, 0), from = s.since(c.at ?? 0) + (c.at ? 0 : o.first ? .5 : .25), t = s.t + i * .37 + 1, k = glide(from / .55), hop = 4 * k * (1 - k); holder.visible = from > 0; holder.position.set(x + side * 1.9 * (1 - k), .22 * hop, 0);
+          const q = c.then ? s.since(c.then.at ?? 1) : -1; let p = state(c.act || 'idle', t); if (q > -.12) { p = mixState(p, state(c.then.act, t), glide(q / .45)); const n = clamp(q + .12, 0, .5) / .5; p = { ...p, sq: p.sq - .13 * Math.sin(n * Math.PI * 2) * (1 - n) }; } if (say) { const m = state('talk', t); p = mixState(p, { ...p, open: m.open, sq: p.sq + m.sq * .6, rz: p.rz + m.rz * .5, by: m.by }, say); } if (two && c.act !== 'run') p = { ...p, ry: p.ry - side * .3, px: p.px * .5 - side * .45 }; p = { ...p, rz: p.rz - side * .16 * hop, sq: p.sq + .09 * hop }; b.userData.pose(p, t); });
+        if (bits) { const tx = cast[cast.length - 1].x; for (let i = 0; i < 60; i++) { const u = (rnd(i) + s.t * .26) % 1, a = rnd(i + 7) * 1.7 - .85, near = glide(u), far = i % 2 ? 2.2 : -2.2; put(bits, i, lerp(two ? -2.4 : far, tx + (two ? -.2 : Math.sign(far) * .25), near), .95 + a * (1 - near) + .06 * Math.sin(s.t * 3 + i), .75 - .1 * near, Math.sin(Math.min(1, u * 1.15) * Math.PI) * (.6 + .6 * rnd(i + 3)), s.t * 2 + i); } done(bits); } },
+      heads: s => cast.map(({ b, holder, c }) => { const q = c.then ? s.since(c.then.at ?? 1) : -1; return { p: holder.getWorldPosition(V()).add(V(0, b.userData.h + .06, 0)), kind: q > 0 ? c.then.emote ?? usual[c.then.act] : c.emote ?? usual[c.act], t: q > 0 ? q - .25 : s.since(c.at ?? 0) - .5 }; }) };
   },
   body(o) {
     const w = group(), sk = ghost(look().cool, lookId() === 'cinema' ? 1.1 : 1), p = person('man', { ghost: sk }), J = p.userData.J, org = {}, hi = o.organs || []; w.add(p);
@@ -93,22 +129,26 @@ const KINDS = {
     return { w, sub: { c: V(0, 0, 0), w: 2.4, h: 3 }, eye: V(0, 0, 1), frame(s) { b.forEach((g, i) => { g.rotation.set(.3 * Math.sin(s.t * .6 + i), s.t * .3 + i, .2); g.position.y = 2.6 - i * .66 + .09 * Math.sin(s.t + i * 2); }); } };
   },
 };
+/** Room for one character: closer without things flying in from the sides. */
+function fl0(w, flow) { return Math.max(1.55, w + .7) + (flow ? .35 : 0); }
 function shotWide(w) { return w <= 1; }
 export const VISUAL_KINDS = Object.keys(KINDS);
 
-export function buildWorld(visual, half) {
+export function buildWorld(visual, half, n = 0) {
   const make = KINDS[visual.kind]; if (!make) throw new Error('unknown visual ' + visual.kind);
-  const k = make({ ...visual, half }), scene = new THREE.Scene(); outline(k.w); scene.add(k.w);
+  const k = make({ ...visual, half, first: n === 0 }), scene = new THREE.Scene(); outline(k.w); scene.add(k.w);
   // above a card there is only room for the upper body, or for food seen closer
-  if (half && visual.kind === 'person' && visual.act !== 'sleep') k.sub = { c: V(0, k.sub.h > 1.7 ? 1.22 : .98, 0), w: 1.2, h: k.sub.h > 1.7 ? 1.08 : 1.0 }; if (half && visual.kind === 'product') k.sub = { c: V(0, .92, 0), w: 2.3, h: 1.95 }; if (half && visual.kind === 'food') k.sub = { c: V(0, .12, 0), w: k.sub.w * .86, h: visual.items.length > 2 ? 2.9 : 1.3 };
+  if (half && visual.kind === 'person' && visual.act !== 'sleep') k.sub = { c: V(0, k.sub.h > 1.7 ? 1.22 : .98, 0), w: 1.2, h: k.sub.h > 1.7 ? 1.08 : 1.0 }; if (half && visual.kind === 'people') k.sub = { ...k.sub, c: k.sub.c.clone().setY(1.15), h: 1.2 }; if (half && visual.kind === 'buddy') k.sub = { ...k.sub, c: V(0, .98, 0), h: 1.5, w: k.sub.w * .85 }; if (half && visual.kind === 'product') k.sub = { c: V(0, .92, 0), w: 2.3, h: 1.95 }; if (half && visual.kind === 'food') k.sub = { c: V(0, .12, 0), w: k.sub.w * .86, h: visual.items.length > 2 ? 2.9 : 1.3 };
   if (visual.kind !== 'vessel' || lookId() !== 'story') lights(scene, 4); else { scene.add(new THREE.AmbientLight('#ffe9e0', 1.6)); }
-  const flat = lookId() === 'info', cam = new THREE.PerspectiveCamera(k.inside ? 62 : flat ? 14 : 27, 1080 / 1920, .05, 80), eye = k.eye.clone().normalize(), tan = Math.tan(cam.fov * Math.PI / 360);
+  const flat = !!look().line, cam = new THREE.PerspectiveCamera(k.inside ? 62 : flat ? 14 : 27, 1080 / 1920, .05, 80), eye = k.eye.clone().normalize(), tan = Math.tan(cam.fov * Math.PI / 360);
   if (lookId() === 'cinema') scene.fog = new THREE.Fog('#0a0618', k.inside ? 5 : 1e3, k.inside ? 17 : 1e4);
-  return { scene, cam, anchor: k.anchor, slots: k.slots,
+  // every scene has its own slow camera move, from a list that is shuffled for every reel
+  const move = (vary(5, 11) + n * 2) % 5, dir = vary(2, 20 + n) ? 1 : -1, turn = ['person', 'people', 'buddy', 'product'].includes(visual.kind) ? 1 : .45;
+  return { scene, cam, anchor: k.anchor, slots: k.slots, heads: k.heads,
     frame(s, rect) {
       if (k.inside) k.frame(s, cam);
-      else { k.frame(s); const h = (rect[1] - rect[0]) / 1920, push = 1 + .16 * (1 - ease(s.t / .7)) - .05 * clamp(s.t / Math.max(4, s.dur)), d = Math.max(k.sub.h / (2 * tan * h), k.sub.w / (2 * tan * (1080 / 1920) * .94)) * push;
-        const a = .05 * Math.sin(s.t * .45), e = eye.clone().applyAxisAngle(V(0, 1, 0), a); cam.position.copy(k.sub.c).addScaledVector(e, d); cam.lookAt(k.sub.c); cam.setViewOffset(1080, 1920, 0, 960 - (rect[0] + rect[1]) / 2, 1080, 1920); }
+      else { k.frame(s); const h = (rect[1] - rect[0]) / 1920, u = smooth(s.t / (s.dur + .5)), push = 1 + .07 * (1 - ease(s.t / 1.1)) + [-.075 * u, .06 * u - .035, -.02 * u, -.045 * u, -.03 * u][move], d = Math.max(k.sub.h / (2 * tan * h), k.sub.w / (2 * tan * (1080 / 1920) * .94)) * push;
+        const a = turn * dir * (move === 2 ? .2 * (1 - 2 * u) : .045 * Math.sin(s.t * .5)), e = eye.clone().applyAxisAngle(V(0, 1, 0), a); if (move === 3) e.y += turn * .16 * (1 - u); const c = k.sub.c.clone(); if (move === 4) c.x += dir * turn * .07 * k.sub.w * (1 - 2 * u); cam.position.copy(c).addScaledVector(e.normalize(), d); cam.lookAt(c); cam.setViewOffset(1080, 1920, 0, 960 - (rect[0] + rect[1]) / 2, 1080, 1920); }
       cam.updateMatrixWorld(); scene.updateMatrixWorld();
     },
     project(v) { const q = v.clone().project(cam); return [(q.x + 1) * 540, (1 - q.y) * 960]; } };

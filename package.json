@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Health topic in, vertical reel out: script, animation, voice and captions.",
-  "engines": { "node": ">=22.21" },
+  "engines": {
+    "node": ">=22.21"
+  },
   "scripts": {
     "start": "node src/server.mjs",
     "reel": "node src/cli.mjs",
@@ -14,6 +16,7 @@
     "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource/anton": "^6.0.1",
     "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/bangers": "^6.0.1",
     "@fontsource/poppins": "^6.0.0",
     "playwright-core": "^1.66.1",
     "three": "^0.188.0"

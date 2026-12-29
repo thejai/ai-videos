@@ -1,6 +1,6 @@
 // Everything that can stand in a scene: people, food, objects, furniture, organs. Built from simple shapes, no image files.
 import * as THREE from 'three';
-import { mat, ghost, look, lookId } from './look.js';
+import { mat, ghost, look, lookId, vary } from './look.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -33,11 +33,16 @@ export const CAST = {
   man: { skin: '#c98a5e', hair: '#2a1d1a', top: '#f59e0b', bottom: '#334a7d', shoe: '#ef4444' },
   woman: { skin: '#d39a6e', hair: '#2b1a1c', top: '#e0457b', bottom: '#3c3a6b', shoe: '#ffffff', long: true },
   uncle: { skin: '#bd7f55', hair: '#5b5654', top: '#4f9d8f', bottom: '#4a4038', shoe: '#3b2a20', belly: 1.32, tash: true },
-  aunty: { skin: '#c98d62', hair: '#3a2b2b', top: '#8b5cf6', bottom: '#5b3aa8', shoe: '#7c2d12', belly: 1.16, bun: true },
+  beti: { skin: '#d39a6e', hair: '#2b1a1c', top: '#ec4899', bottom: '#3b5b8f', shoe: '#ffffff', long: true, size: .82 },
+  beta: { skin: '#c98a5e', hair: '#231815', top: '#22a06b', bottom: '#46506b', shoe: '#ef4444', size: .78 },
+  dada: { skin: '#b97a50', hair: '#e8e6e3', top: '#f3ead8', bottom: '#8a7f72', shoe: '#5b3a24', tash: true, specs: true, size: .96 },
+  dadi: { skin: '#c08458', hair: '#dcd9d6', top: '#b45375', bottom: '#8c3a58', shoe: '#7c2d12', bun: true, specs: true, belly: 1.12, size: .92 },
+  aunty: { skin: '#c98d62', hair: '#3a2b2b', top: '#8b5cf6', bottom: '#5b3aa8', shoe: '#7c2d12', belly: 1.16, bun: true, long: true },
 };
+CAST.papa = CAST.uncle; CAST.mummy = CAST.aunty;
 /** A jointed cartoon person, 1.75 tall, looking to +z. real: body proportions of an adult, for the see-through body. */
 export function person(who = 'man', o = {}) {
-  const c = CAST[who] || CAST.man, g = !!o.ghost, sk = g ? o.ghost : mat(c.skin), top = g ? sk : mat(c.top), bot = g ? sk : mat(c.bottom), shoe = g ? sk : mat(c.shoe), hair = g ? sk : mat(c.hair), dark = mat('#1b1216');
+  const wear = { man: ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6'], woman: ['#e0457b', '#14b8a6', '#f97316', '#6366f1', '#eab308'], uncle: ['#4f9d8f', '#b45309', '#64748b', '#7c3aed', '#be123c'], aunty: ['#8b5cf6', '#db2777', '#0d9488', '#ea580c', '#4f46e5'], beti: ['#ec4899', '#eab308', '#f97316', '#8b5cf6'], beta: ['#22a06b', '#3b82f6', '#ef4444', '#f59e0b'] }[{ papa: 'uncle', mummy: 'aunty' }[who] ?? who] || [(CAST[who] || CAST.man).top], c = { ...(CAST[who] || CAST.man), top: wear[vary(wear.length, 7)] }, g = !!o.ghost, sk = g ? o.ghost : mat(c.skin), top = g ? sk : mat(c.top), bot = g ? sk : mat(c.bottom), shoe = g ? sk : mat(c.shoe), hair = g ? sk : mat(c.hair), dark = mat('#1b1216');
   const J = {}, root = group(), hips = J.hips = group(); hips.position.y = .8; root.add(hips);
   const chest = J.chest = group(); hips.add(chest); const b = c.belly || 1;
   if (g) chest.add(lathe(curved([[0, -.13], [.12, -.12], [.17, -.04], [.163, .08], [.15, .2], [.172, .34], [.19, .44], [.165, .53], [.085, .575], [.052, .62], [.05, .68]]), sk));
@@ -53,10 +58,11 @@ export function person(who = 'man', o = {}) {
     const cap = mesh(new THREE.SphereGeometry(.228, 36, 26, 0, 7, 0, Math.PI * .5), hair, 0, .02, -.02); cap.rotation.x = -.38; H.add(cap);
     for (let i = 0; i < 5; i++) H.add(ball(.062, hair, -.12 + i * .06, .165 + .02 * Math.sin(i * 2), .13 - Math.abs(i - 2) * .02, 1.25, .75, .8));
     if (c.long) H.add(ball(.2, hair, 0, -.1, -.1, 1.12, 1.3, .62), ball(.07, hair, -.19, -.16, -.02, .8, 2.1, .9), ball(.07, hair, .19, -.16, -.02, .8, 2.1, .9));
-    if (c.bun) H.add(ball(.1, hair, 0, .1, -.22), ball(.022, mat('#dc2626'), 0, .062, .203));
+    if (c.bun) H.add(ball(.1, hair, 0, .235, -.1), ball(.022, mat('#dc2626'), 0, .062, .203));
     J.eyes = group(); for (const s of [-1, 1]) { const e = group(ball(.03, dark, 0, 0, 0, .85, 1.15, .5), ball(.009, mat('#ffffff', { glow: .6 }), .009, .013, .014)); e.position.set(s * .078, .012, .192); J.eyes.add(e); } H.add(J.eyes);
     J.brows = group(); for (const s of [-1, 1]) { const e = pill(.0085, .05, hair, s * .08, .075, .2); e.rotation.z = Math.PI / 2; e.userData.s = s; J.brows.add(e); } H.add(J.brows);
     J.mouth = group(); J.smile = ring(.045, .0085, dark, 0, .02, 0, Math.PI); J.smile.rotation.z = Math.PI; J.open = ball(.034, mat('#7f1d1d'), 0, 0, 0, 1.15, 1, .35); J.mouth.add(J.smile, J.open); J.mouth.position.set(0, -.095, .19); J.mouth.rotation.x = .25; H.add(J.mouth);
+    if (c.specs) { const f = mat('#3a2f2a'); H.add(ring(.05, .008, f, -.078, .012, .212), ring(.05, .008, f, .078, .012, .212), pill(.006, .05, f, 0, .02, .22)); H.children.at(-1).rotation.z = Math.PI / 2; }
     if (c.tash) H.add(turn(ball(.034, hair, -.03, -.068, .2, 1.2, .5, .5), 0, 0, .25), turn(ball(.034, hair, .03, -.068, .2, 1.2, .5, .5), 0, 0, -.25));
     for (const s of [-1, 1]) H.add(ball(.034, mat('#e8795f', { opacity: .35 }), s * .125, -.055, .165, 1, .7, .4));
   }
@@ -76,12 +82,16 @@ export function pose(p, act, t) {
   J.hips.position.y = .8; J.hips.rotation.set(0, 0, 0); r('chest', .02 * br); r('head', .03 * br, .08 * S(t * .9)); for (const s of ['L', 'R']) { const d = s === 'L' ? 1 : -1; r('arm' + s, .04 * br, 0, d * .13); r('arm2' + s, -.22); r('leg' + s); r('leg2' + s); r('leg3' + s); }
   const sit = () => { J.hips.position.y = .53; for (const [s, d] of [['L', 1], ['R', -1]]) { r('leg' + s, -1.5, 0, d * .07); r('leg2' + s, 1.5); } };
   const face = (brow, smile, open = 0) => { if (!J.eyes) return; J.eyes.scale.y = t % 3.4 > 3.27 ? .12 : 1; J.brows.position.y = brow * .02; J.brows.children.forEach(b => b.rotation.z = Math.PI / 2 + b.userData.s * brow * -.0 + b.userData.s * (smile < 0 ? -.3 : .06)); J.smile.visible = !open; J.open.visible = !!open; J.smile.rotation.z = smile < 0 ? 0 : Math.PI; J.smile.position.y = smile < 0 ? -.03 : .02; J.open.scale.y = Math.max(.15, open); };
-  const cyc = (sp, a) => { const u = t * sp; for (const [s, d] of [['L', 1], ['R', -1]]) { const w = S(u) * d; r('leg' + s, -w * a); r('leg2' + s, Math.max(0, S(u + d * 1.5 - (d < 0 ? 0 : 0)) * d * .0 + (Math.cos(u) * d > 0 ? Math.cos(u) * d : 0) * a * 1.5) + .06); r('arm' + s, w * a * 1.05, 0, d * .1); r('arm2' + s, -.35 - a * .75); } J.hips.position.y = .8 - .03 + .035 * Math.abs(S(u)); r('chest', .05 + a * .08, S(u) * .09); r('head', -.03, -S(u) * .06); };
+  const cyc = (sp, a) => { const u = t * sp; for (const [s, d] of [['L', 1], ['R', -1]]) { const w = S(u) * d; r('leg' + s, -w * a); r('leg2' + s, .07 + a * 1.75 * Math.pow((1 + Math.cos(u - .35) * d) / 2, 2.4)); r('leg3' + s, a * (.28 * w - .22 * Math.cos(u) * d)); r('arm' + s, w * a * 1.05, 0, d * .1); r('arm2' + s, -.35 - a * .75 - .22 * a * S(u - .6) * d); } J.hips.position.y = .775 - .022 * Math.cos(2 * u); J.hips.rotation.set(0, S(u) * .1, S(u) * .035); r('chest', .05 + a * .08, S(u) * .09); r('head', -.03, -S(u) * .06); };
   face(1, 1);
   if (act === 'walk') cyc(6.2, .55); else if (act === 'run') { cyc(9.5, .95); face(1, 1, .5); }
   else if (act === 'eat') { sit(); const u = (S(t * 2.6) + 1) / 2; r('armR', -.55 - .5 * u, 0, -.1 + .28 * u); r('arm2R', -.95 - 1.15 * u); r('armL', -.62, 0, .1); r('arm2L', -.95); r('head', .1 + .1 * (1 - u)); face(1, 1, u > .82 ? .9 : .25 + .2 * Math.abs(S(t * 9))); }
   else if (act === 'drink') { r('armR', -1.05, 0, .28); r('arm2R', -1.75 + .1 * S(t * 2)); r('head', -.16); face(1, 1, .4); }
   else if (act === 'phone' || act === 'slouch') { sit(); r('chest', act === 'slouch' ? -.3 : -.12); r('head', .38); if (act === 'phone') { for (const [s, d] of [['L', 1], ['R', -1]]) { r('arm' + s, -.5, 0, d * -.12); r('arm2' + s, -1.35 + .03 * S(t * 7 + d)); } face(0, 1); } else { r('head', .12, 0, .16 + .02 * br); r('armL', .1, 0, .5); r('armR', .1, 0, -.5); r('arm2L', -.2); r('arm2R', -.2); face(-1, -1); if (J.eyes) J.eyes.scale.y = .35; } }
+  else if (act === 'chat') { sit(); r('head', .03 * br, .1 * S(t * 1.7)); r('armR', -.75 + .16 * S(t * 3), 0, -.12); r('arm2R', -1.15 + .22 * S(t * 4.1)); r('armL', -.6 + .1 * S(t * 2.4), 0, .12); r('arm2L', -1); face(1, 1, .25 + .5 * Math.abs(S(t * 9))); }
+  else if (act === 'weak') { sit(); r('chest', .3 + .03 * br); r('head', .34, 0, .1 * S(t * .7)); r('armL', -.55, 0, -.12); r('arm2L', -.85); r('armR', -.95, 0, .3); r('arm2R', -1.95); face(-1, -1); if (J.eyes) J.eyes.scale.y = .4; }
+  else if (act === 'worried') { r('chest', .06); r('head', .12, .06 * S(t * 1.3)); for (const [s, d] of [['L', 1], ['R', -1]]) { r('arm' + s, -.38, 0, d * -.3); r('arm2' + s, -1.35 + .05 * S(t * 5)); } face(1, -1); }
+  else if (act === 'comfort') { r('chest', .04, .1, -.05); r('head', .08, .12 * S(t * .9)); r('armR', -.55 + .05 * S(t * 3), 0, -.95); r('arm2R', -.35); r('armL', -.4, 0, .1); r('arm2L', -.9); face(1, 1); }
   else if (act === 'work') { sit(); r('chest', .12); r('head', .1); for (const [s, d] of [['L', 1], ['R', -1]]) { r('arm' + s, -.75, 0, d * -.06); r('arm2' + s, -.85 + .06 * S(t * 11 + d * 2)); } face(0, 1); }
   else if (act === 'tired') { r('chest', .22 + .03 * br); r('head', .3, 0, .1 * S(t * .8)); r('armR', -1.0, 0, .32); r('arm2R', -2.0); face(-1, -1); if (J.eyes) J.eyes.scale.y = .4; }
   else if (act === 'sleep') { p.rotation.set(-Math.PI / 2, 0, 0); r('armL', -.35, 0, -.35); r('arm2L', -1.5); r('armR', 0, 0, -.2); if (J.eyes) J.eyes.scale.y = .08; J.smile.visible = true; J.open.visible = false; J.chest.scale.setScalar(1 + .012 * br); }
@@ -92,7 +102,16 @@ export function pose(p, act, t) {
   else if (act === 'stretch') { const u = .5 + .5 * S(t * 1.3); r('armL', 0, 0, 2.9); r('armR', 0, 0, -2.9); r('arm2L'); r('arm2R'); r('chest', -.05, 0, .2 * (u - .5)); }
   else if (act === 'talk') { r('armR', -.6 + .15 * S(t * 3), 0, -.15); r('arm2R', -1.1 + .2 * S(t * 4.1)); r('armL', -.4, 0, .15); r('arm2L', -.9 + .2 * S(t * 3.3)); face(1, 1, .3 + .5 * Math.abs(S(t * 9))); }
 }
-export const ACTIONS = ['stand', 'walk', 'run', 'eat', 'drink', 'phone', 'slouch', 'work', 'tired', 'sleep', 'happy', 'think', 'point', 'squat', 'stretch', 'talk'];
+/** Any act at time t, flowing out of the act before it: k 0..1. Hands and head arrive a little later than the body. */
+export function act(p, now, t, before, k) {
+  const J = p.userData.J, all = Object.values(J).filter(j => j?.isObject3D), snap = () => all.map(j => [j.rotation.x, j.rotation.y, j.rotation.z, j.position.y, j.scale.x, j.scale.y, j.visible]), late = Object.entries(J).filter(([n]) => /^(arm2|arm3|head)/.test(n)).map(([, j]) => j);
+  pose(p, now, t - .07); const lag = late.map(j => [j.rotation.x, j.rotation.y, j.rotation.z]); pose(p, now, t); late.forEach((j, i) => j.rotation.set((j.rotation.x + lag[i][0]) / 2, (j.rotation.y + lag[i][1]) / 2, (j.rotation.z + lag[i][2]) / 2)); if (!before || k >= 1) return;
+  const b = snap(), at = p.position.y, br = p.rotation.clone(); pose(p, before, t); const a = snap(), m = (x, y) => x + (y - x) * k; all.forEach((j, i) => { j.rotation.set(m(a[i][0], b[i][0]), m(a[i][1], b[i][1]), m(a[i][2], b[i][2])); j.position.y = m(a[i][3], b[i][3]); j.scale.set(m(a[i][4], b[i][4]), m(a[i][5], b[i][5]), j.scale.z); j.visible = k > .5 ? b[i][6] : a[i][6]; });
+  p.position.y = m(p.position.y, at); p.rotation.set(m(p.rotation.x, br.x), m(p.rotation.y, br.y), m(p.rotation.z, br.z));
+}
+export const ACTIONS = ['stand', 'walk', 'run', 'eat', 'drink', 'phone', 'slouch', 'work', 'tired', 'sleep', 'happy', 'think', 'point', 'squat', 'stretch', 'talk', 'chat', 'weak', 'worried', 'comfort'];
+/** Acts done sitting down. */
+export const SITS = ['eat', 'phone', 'slouch', 'work', 'chat', 'weak'];
 
 // ---------------------------------------------------------------- food and objects, about 1 unit big, standing on y = 0
 const bowl = (fill, c = '#e2e8f0') => group(lathe([[0, 0], [.2, 0], [.24, .03], [.42, .2], [.48, .36], [.45, .37], [.39, .22], [.2, .06], [0, .05]], mat(c, { side: THREE.DoubleSide })), fill && cyl(.44, .4, .06, mat(fill), 0, .29, 0));
@@ -156,11 +175,12 @@ export function place(name) {
     g = group(box(30, .1, 14, mat('#9bd46a', e), 0, -.06, 0, .01), box(30, .1, 1.5, mat('#f0d9ae', e), 0, -.045, 0, .01)); const mv = group(), sky = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshBasicMaterial({ color: { story: '#a8e2ff', xray: '#0f3b46', info: '#dff3f7', cinema: '#1a1440' }[lookId()] })); sky.position.set(0, 8, -8); g.add(mv, sky);
     for (let i = 0; i < 12; i++) mv.add(tree(i * 2.1 - 12, -2.6 - 1.2 * rnd(i), 1.25 + .5 * rnd(i + 5))); for (let i = 0; i < 26; i++) mv.add(at(group(ball(.05, mat(['#ff7aa2', '#ffd43b', '#ffffff'][i % 3], e), 0, .12, 0), cyl(.008, .008, .12, mat('#4d9a3a', e), 0, .06, 0)), i - 13 + rnd(i), 0, i % 2 ? 1.05 + rnd(i) * .5 : -1.1)); for (let i = 0; i < 24; i++) mv.add(box(.35, .012, .06, mat('#fff6df', e), i * 1.05 - 12.6, .008, 0));
     for (let i = 0; i < 4; i++) g.add(group(ball(.45, mat('#ffffff', e), i * 3 - 4.5, 4.3 + rnd(i), -5, 1.6, .6, .6), ball(.32, mat('#ffffff', e), i * 3 - 4, 4.55 + rnd(i), -5, 1.3, .7, .6))); g.add(ball(.55, mat('#ffe066', { glow: .8 }), 1.7, 4.4, -5.5)); g.userData.scroll = d => { mv.position.x = -(d % 2.1); };
-  } else if (name === 'gym') { g = room('#ffe1d0', '#9aa7b8'); g.add(box(2.1, .04, 1.2, mat('#7c5cff', e), 0, .02, 0, .02), at(THINGS.dumbbell(), -1.15, 0, -.7, .6), at(THINGS.dumbbell(), 1.2, 0, -.9, .6), windowOf(false, -1.2)); }
+  } else if (name === 'inside') { const s = new THREE.SphereGeometry(6, 72, 54), P = s.attributes.position, v = V(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); v.multiplyScalar(1 + .05 * Math.sin(v.x * 2.3 + 1) * Math.sin(v.y * 2.1) * Math.cos(v.z * 1.9)); P.setXYZ(i, v.x, v.y, v.z); } s.computeVertexNormals(); const m = mat('#f08a8f', { side: THREE.BackSide }); m.color.lerp(new THREE.Color(look().bg[1]), lookId() === 'story' ? 0 : .45); const c = new THREE.Mesh(s, m); c.position.y = 1.6; c.userData.plain = true; g = group(c, cyl(1.7, 1.9, .16, mat('#f7b2ad'), 0, -.08, 0, 64)); for (let i = 0; i < 9; i++) g.add(ball(.05 + .07 * rnd(i), mat('#e5686f'), Math.cos(i * 2.4) * 2.4, .1 + rnd(i + 3) * 3.2, -2.4 - rnd(i))); }
+  else if (name === 'gym') { g = room('#ffe1d0', '#9aa7b8'); g.add(box(2.1, .04, 1.2, mat('#7c5cff', e), 0, .02, 0, .02), at(THINGS.dumbbell(), -1.15, 0, -.7, .6), at(THINGS.dumbbell(), 1.2, 0, -.9, .6), windowOf(false, -1.2)); }
   else { g = group(cyl(1.5, 1.6, .12, mat('#ffffff', e), 0, -.06, 0, 64)); }
   return g;
 }
-export const PLACES = ['dining', 'sofa', 'bedroom', 'office', 'park', 'gym', 'studio'];
+export const PLACES = ['dining', 'sofa', 'bedroom', 'office', 'park', 'gym', 'inside', 'studio'];
 
 // ---------------------------------------------------------------- organs, in body coordinates (0,0,0 = hips)
 export function organ(name) {

@@ -28,7 +28,7 @@ npm start                # http://localhost:4600 kholo, phir Settings mein keys 
 ## Ek reel kaise banti hai
 1. Claude web par WHO, ICMR, NIH, journals jaise sources dhoondta aur padhta hai, phir script aur scenes likhta hai.
 2. Program check karta hai: har fact ka source, ilaaj ke jhoothe vaade, dawa ki dose, doctor wali line, lambai.
-3. Reel charon looks mein draw hoti hai. Text kate, ek doosre par chadhe, ya picture khaali ho to Claude ko wapas jaata hai.
+3. Reel sab looks mein draw hoti hai. Text kate, ek doosre par chadhe, ya picture khaali ho to Claude ko wapas jaata hai.
 4. Doosra Claude, jisne pehle wale ka kaam nahi dekha, har fact dobara web par check karta hai. Jo shak bachta hai woh reel ke upar dikhta hai.
 5. Tum script dekho, badlo, look aur voice chuno, video banao.
 
@@ -37,7 +37,9 @@ npm start                # http://localhost:4600 kholo, phir Settings mein keys 
 ## Product reel
 **Product reel** tab mein product ka link paste karo. Model page aur photos padhta hai, photo ka background hatata hai, phir poochta hai: kaunsi photo, kis problem se shuru karein, kis daave ka proof hai, aur jo page par nahi mila.
 
-Reel ka order: problem (laal tag aur glow) → body mein kya hota hai → muft aadatein jo madad karti hain → product usi routine ka hissa → isme kya hai → "ye dawa nahi hai" → link bio mein.
+**Make the whole reel** kuch nahi poochta: product padho, kahani, characters, look aur awaazein khud chuno, video banao. "Let me choose first" se photo, problem aur daave khud chun sakte ho.
+
+Reel ek kahani hai: ghar mein kisi ki problem (jaise papa ki thakaan) → body mein kya ho sakta hai → routine (khaana, walk) → product **ek baar, 1-2 second** → kahani aage chalti hai → "ye dawa nahi hai". Namoona: `reels/papa-ki-thakaan.json`, niyam: `RULES.md`.
 
 - Bimari theek karne ke daave kabhi nahi aate. Baaki daave tabhi, jab tum tick karo ki proof hai.
 - Amazon, Flipkart jaisi sites program ko rok sakti hain. Tab details paste karo aur photo daalo.
@@ -45,7 +47,11 @@ Reel ka order: problem (laal tag aur glow) → body mein kya hota hai → muft a
 - Closing card: `config.json` mein `productEnd`.
 
 ## Looks
-`story` 3D cartoon · `xray` body x-ray · `info` infographic · `cinema` cinematic. Ek hi script charon mein chalti hai.
+`story` 3D cartoon · `toon` comic cartoon · `clay` clay · `xray` body x-ray · `info` infographic · `cinema` cinematic. Ek hi script sab mein chalti hai.
+
+**Shuffle version** usi script ka naya roop banata hai: kapde, rang, camera aur scene badalne ka tareeka. **Extra smooth** 60 fps video banata hai, usme lagbhag dugna time lagta hai.
+
+Cartoon characters (liver, kidney, dil, sugar, juice...) `engine/buddy.js` mein hain, sir ke paas ke nishaan `engine/emote.js` mein.
 
 ## Command line
 ```bash

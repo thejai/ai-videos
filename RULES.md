@@ -11,7 +11,7 @@ The writer (`src/writer.mjs`) sends this file to Claude. Change the rules here.
 - Never mention a product or brand unless the request gives one, with its claim, word for word.
 
 ## Script
-- One idea per reel. 30 to 45 seconds: 6 to 8 scenes, 9 to 14 spoken lines, at most 100 words before the closing.
+- One idea per reel. 30 to 45 seconds: 6 to 9 scenes, 9 to 14 spoken lines, at most 100 words before the closing.
 - Scene 1 is the hook: a question or a surprise from everyday life, understood in 2 seconds. No greeting, no "aaj hum baat karenge". Do not answer it at once.
 - Then: what happens inside the body, why, what to do (easy, free, today), one honest limit or who should ask a doctor.
 - Simple words a 12 year old understands. Friendly "tum" or neutral forms. Everyday Indian examples: roti, chawal, chai, sofa, office.
@@ -22,8 +22,10 @@ The writer (`src/writer.mjs`) sends this file to Claude. Change the rules here.
 - The builder adds the closing card (save, share, follow) and the disclaimer. Do not write them. `end_title` is the one thing to remember, at most 40 characters.
 
 ## Pictures
-Every scene has one `visual`, and at most one `over` drawn on top. `at` is always the index of the line in the scene when something appears (0 is the first line).
+The best scenes are `people` and `buddy` (see also "Characters" below). Every scene has one `visual`, and at most one `over` drawn on top. `at` is always the index of the line in the scene when something appears (0 is the first line).
 - `{"kind":"person","who","act","place"}` a cartoon person doing something.
+  `"then":{"act","at"}` changes the act smoothly when that line starts (keep sitting people sitting, standing people standing). `"emote"` is the sign beside the head; every act has its own, so set it only for another one or "none".
+- `{"kind":"buddy","cast":[{"who","act","name","at","then":{"act","at"},"emote"}],"place","flow"}` one or two cartoon characters with a face: an organ or a food that acts out the line. This is what viewers remember, so use it in 2 or 3 scenes. Let the act change with `then` when the story turns (angry, then happy). `name` at most 12 characters. `place`: "inside" (inside the body, the default) or a place of people. `flow`: waste, sugar or water streams to the last character, good with act "work". Characters show a feeling or a job; what they do must be true.
 - `{"kind":"body","focus","organs":[...],"organsAt":{"organ":line},"labels":[{"organ","text","at"}],"flow":{"to","at"},"muscles":true}` see-through body. `focus`: full, torso, head, belly, heart, legs. `flow`: food energy moving from the mouth to `to` (muscles, liver, brain, kidneys). At most 3 labels of at most 10 characters; label only organs listed in `organs`.
 - `{"kind":"vessel","from","to","at"}` inside a blood vessel; `from` and `to` (0 to 1) are how much sugar there is.
 - `{"kind":"muscle","at"}` doors of a muscle cell open and sugar goes in.
@@ -42,11 +44,17 @@ Vary the pictures: not the same kind twice in a row, and at least one look insid
 
 `tag` of a scene, optional: `{"text","tone"}`, a small sign above the title, at most 22 characters, with a glow round the screen in its colour. tone bad: this is the problem. tone good: this helps.
 
+## Characters, look and voice: you choose
+- Tell it as a small story with 2 or more characters who fit the content: a family (papa, mummy, beti, beta, dada, dadi), office people, or the organ or food itself (`buddy`). The same person keeps the same role through the reel. At least half of the scenes have characters.
+- `{"kind":"people","place","cast":[{"who","act","says":[line],"at","then":{"act","at"},"name"}]}` 2 or 3 people in one place. `says` lists the lines this person speaks: then the mouth moves. In dining and office only one can sit. Sitting acts: eat, phone, slouch, work, chat, weak. Standing: worried, comfort, talk, point, think, tired, happy.
+- A line spoken by the other person gets `"by":"second"`: it is recorded with a second voice. 1 to 3 such short lines make the story alive. The first voice is the narrator and one of the characters.
+- `reel.auto`: `{"look","voice","second"}`. Choose the look that fits: story or clay for families, toon for funny myths and talking organs, xray for the inside of the body, info for numbers, cinema for serious topics. Choose voices by their description; `second` must fit the person who speaks (a man for papa).
+
 ## Product reels
-Only when the request says so. A story, not an advert: the viewer should want to share it even without buying.
-- 7 to 9 scenes, at most 105 words before the closing. Order: (1) the problem in the middle of an everyday moment, felt at once, `tag` {"PROBLEM", bad}; (2) what happens in the body, still the problem; (3) one or two free habits that help, `tag` tone good ("STEP 1"); (4) the product as one more step of the same routine; (5) what is in it or how it is used; (6) the honest limit. The builder adds the closing card with the product.
-- The product appears in 1 to 3 scenes, never in the first two: first inside the life of the person (`"product": true` in a `person` scene, best place dining or office, `productAt` the line it appears), or as `{"kind":"product","act":"hero","chips":[{"text","at"}]}` with 2 to 4 facts from the label, or `{"kind":"product","act":"fizz","at","color"}` for tablets that dissolve in water.
-- Say its name once or twice. About the product say only: facts from `label`, and the claims the owner can prove, not stronger than they are written. A good claim about an ingredient is not a claim about the product.
-- Never let the order of the scenes suggest a result: no before and after, no "ab problem gayab", no invented customer. The benefit that is shown comes from the habits with their sources.
-- Supplements: one line says "ye dawa nahi hai" and who should ask a doctor. No dose; say "label ke hisaab se".
+Only when the request says so. It is the story of a person, not an advert.
+- How it goes, 7 to 9 scenes, at most 100 words: (1) someone in the family has a problem and says it: "Papa bahut kamzor feel kar rahe hain", `tag` {"PROBLEM", bad}; (2) what may be behind it, seen inside the body, with a source: say "ho sakta hai", many things cause tiredness; (3) they change the routine: good food, a walk, sleep, each a step with `tag` tone good; (4) the product, ONCE, for 1 to 2 seconds: one scene, one line of at most 6 words like "Saath mein, Sugar Support."; (5) the story goes on without it for at least 2 scenes: the next habit, the honest limit, the family doing the routine.
+- The product scene is `{"kind":"product","act":"hero"}` or `"fizz"` for tablets that dissolve in water. Show and name the product nowhere else, also not in the title of another scene. The closing card does not show it.
+- Fit the problem to the product and never the other way round: a product for high sugar has no place in a story about low sugar. If the wished story would make the product look right for someone it could harm, tell the nearest true story.
+- About the product say only facts from `label` and claims the owner can prove. Never let the story suggest that the product solved the problem: no "ab kamzori gayab", no before and after, no invented customer or doctor's advice for the product. At the end the family does the routine; it is not healed.
+- Supplements: one line after the product scene says "ye dawa nahi hai" and who should ask a doctor. No dose.
 - `post.value` names the product once and says that it is the page's own product.

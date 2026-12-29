@@ -1,7 +1,7 @@
 // All lettering: titles, cards, graphs, labels, captions and the closing card. Every text goes through write(), which
 // shrinks it to its box and records where it is, so the checker can prove that nothing overlaps or leaves the screen.
 import { look, lookId } from './look.js';
-import { clamp, ease, smooth, pop, lerp } from './world.js';
+import { clamp, ease, smooth, pop, lerp, glide } from './world.js';
 
 export const SAFE = { left: 48, right: 1032, top: 200, bottom: 1560 };   // Instagram covers the rest with its own buttons
 export const boxes = []; let tag = '';
@@ -17,7 +17,7 @@ export function write(g, str, x, y, size, o = {}) {
 }
 export const as = (name, f) => { tag = name; f(); tag = ''; };
 export const card = (g, x, y, w, h, r, fill, o = {}) => { g.save(); if (o.shadow !== false && lookId() !== 'xray') { g.shadowColor = '#0004'; g.shadowBlur = 30; g.shadowOffsetY = 12; } g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.shadowColor = '#0000'; if (o.line) { g.strokeStyle = o.line; g.lineWidth = o.lineW || 5; g.stroke(); } g.restore(); };
-const edge = () => ({ story: null, xray: '#4dd6ff66', info: look().ink, cinema: '#ffffff30' })[lookId()];
+const edge = () => look().edge ?? ({ story: null, xray: '#4dd6ff66', info: look().ink, cinema: '#ffffff30' })[lookId()];
 const tone = t => ({ good: look().good, bad: look().bad, cool: look().cool })[t] || look().accent;
 
 /** Words into at most `rows` lines that fit in w. Words between * * are highlighted. */
@@ -35,7 +35,7 @@ export function para(g, text, x, y, size, w, o = {}) {
 }
 
 export function title(g, s, text, hook, tagged) {
-  if (!text) return; const L = look(), id = lookId(), y = tagged ? 364 : 315, word = i => pop((s.t - i * .06) / .3 + .02);
+  if (!text) return; const L = look(), id = lookId(), y = tagged ? 364 : 315, word = i => pop((s.t + (hook ? .16 : 0) - i * .06) / .34 + .02);
   as('title', () => {
     if (id === 'story') para(g, text, 540, y, hook ? 104 : 88, 940, { word, stroke: L.stroke, color: '#fff', on: L.accent });
     else if (id === 'xray') { para(g, text, 540, y, hook ? 88 : 74, 940, { word, color: L.text, on: L.accent, lh: 1.18, stroke: '#081d26b0', strokeW: 14 }); }
@@ -90,6 +90,7 @@ export function labels(g, s, visual, world, R) {
     for (const [list, side] of [[left, 0], [right, 1]]) { list.sort((a, b) => a.p[1] - b.p[1]); let last = R[0] - 60; for (const q of list) { const k = pop((s.since(q.at ?? 0) - .1) / .35), y = Math.max(last + 110, Math.min(R[1] - 50, q.p[1])); last = y; if (k <= 0) continue; g.font = font(50, 700, 'Poppins'); const w = Math.min(330, g.measureText(q.text).width) + 56, x = side ? 1010 - w : 70, ex = side ? x : x + w; g.save(); g.globalAlpha = clamp(k); g.strokeStyle = tone(q.tone); g.lineWidth = 6; g.beginPath(); g.moveTo(ex, y); g.lineTo(lerp(ex, q.p[0], ease(k)), lerp(y, q.p[1], ease(k))); g.stroke(); g.fillStyle = tone(q.tone); g.beginPath(); g.arc(q.p[0], q.p[1], 13, 0, 7); g.fill(); card(g, x, y - 42, w, 84, 42, L.card, { line: tone(q.tone) }); g.restore(); if (k >= 1) as('label' + q.i, () => write(g, q.text, x + w / 2, y + 3, 50, { color: L.cardInk, font: 'Poppins', weight: 700, max: 330 })); } } }
   // facts from the pack fly in on both sides of it
   if (visual.kind === 'product' && visual.act !== 'fizz') (visual.chips || []).forEach((q, i) => { const k = pop((s.since(q.at ?? 0) - .1 - i * .06) / .35); if (k <= 0) return; g.font = font(48, 700, 'Poppins'); const w = Math.min(330, g.measureText(q.text).width) + 52, x = i % 2 ? 1016 - w : 64, y = R[0] + 170 + i * 165; g.save(); g.translate(x + w / 2, y); g.scale(k, k); card(g, -w / 2, -44, w, 88, 44, L.card, { line: tone(q.tone || 'good') }); g.restore(); if (k >= 1) as('chip' + i, () => write(g, q.text, x + w / 2, y + 3, 48, { color: L.cardInk, font: 'Poppins', weight: 700, max: 330 })); });
+  if (['buddy', 'people'].includes(visual.kind)) visual.cast.forEach((c, i) => { if (!c.name) return; const v = world.anchor(i), k = pop((s.since(c.at ?? 0) - .35) / .35); if (!v || k <= 0) return; const p = world.project(v), y = Math.min(R[1] - 44, p[1] + 74), x = Math.max(210, Math.min(870, p[0])); g.font = font(54, 800, 'Poppins'); const w = Math.min(400, g.measureText(c.name).width) + 60; g.save(); g.translate(x, y); g.scale(k, k); card(g, -w / 2, -46, w, 92, 46, L.card, { line: edge() }); g.restore(); if (k >= 1) as('name' + i, () => write(g, c.name, x, y + 3, 54, { color: L.cardInk, font: 'Poppins', weight: 800, max: 400 })); });
   if (visual.kind === 'food') visual.items.forEach((q, i) => { if (!q.label) return; const p = world.project(world.anchor(i)), k = pop((s.since(q.at ?? 0) - .15) / .35), one = visual.items.length === 1, w = one ? 860 : 440; if (k <= 0) return; const y = Math.min(R[1] - (q.sub ? 88 : 40), p[1] + (one ? 130 : visual.items.length > 2 ? 72 : 118)), x = one ? 540 : p[0] < 540 ? 290 : 790; card(g, x - w / 2, y - 46, w, q.sub ? 150 : 92, 30, L.card, { line: q.tone ? tone(q.tone) : edge() }); if (k >= 1) as('food' + i, () => { write(g, q.label, x, y + 3, 54, { color: L.cardInk, font: 'Poppins', weight: 800, max: w - 44 }); if (q.sub) write(g, q.sub, x, y + 64, 42, { color: q.tone ? tone(q.tone) : L.cardInk, font: 'Poppins', weight: 700, max: w - 40 }); }); });
 }
 export const source = (g, s, text) => text && as('source', () => write(g, 'Source: ' + text, 540, 1558, 34, { font: 'Poppins', weight: 600, max: 940, alpha: lookId() === 'info' ? 1 : .92, color: lookId() === 'story' ? '#fff' : look().text, stroke: lookId() === 'story' ? look().ink : undefined, strokeW: 8 }));
@@ -101,9 +102,11 @@ export function captions(g, s, line, words) {
   const all = words.reduce((a, w) => a + w.t.length + 1, 0), aim = all / Math.ceil(all / lim);
   words.forEach((w, i) => { const l = w.t.length + 1; if (n && (n + l > lim + 4 || n + l / 2 > aim + 1 || (n > aim * .55 && /[,?!]$/.test(words[i - 1].t))) && !(i === words.length - 1 && n + l <= lim + 4)) { pages.push([]); n = 0; } pages.at(-1).push(w); n += l; });
   let k = pages.findLastIndex(p => s.t >= p[0].a - .06); if (k < 0) return; const P = pages[k], t0 = P[0].a, y = 1408, now = P.findLastIndex(w => s.t >= w.a - .03), sc = .93 + .07 * ease((s.t - t0) / .15);
-  as('caption', () => { const text = P.map(w => big ? w.t.toUpperCase() : w.t).join(' '), size = { story: 74, xray: 62, info: 60, cinema: 128 }[id], b = wrap(g, text, size, 880, { gap: 1.45, rows: big ? 1 : 2 }), lh = b.size * (big ? 1.25 : 1.24), h = b.rows.length * lh; let i = 0;
+  as('caption', () => { const text = P.map(w => big ? w.t.toUpperCase() : w.t).join(' '), size = L.font === 'Bangers' ? 84 : { story: 74, xray: 62, info: 60, cinema: 128 }[id], b = wrap(g, text, size, 880, { gap: 1.45, rows: big ? 1 : 2 }), lh = b.size * (big ? 1.25 : 1.24), h = b.rows.length * lh; let i = 0;
     if (id === 'info') card(g, 60, y - h / 2 - 26, 960, h + 48, 22, L.ink, { shadow: false }); if (id === 'xray') card(g, 60, y - h / 2 - 24, 960, h + 46, 30, '#06161dcc', { shadow: false });
-    b.rows.forEach((r, q) => { let x = 540 - b.len(r) / 2; const cy = y + (q - (b.rows.length - 1) / 2) * lh; for (const t of r) { const on = i === now, past = i <= now; i++; if (on && id !== 'xray') { g.fillStyle = id === 'info' ? L.bad : L.accent; g.beginPath(); g.roundRect(x - 12, cy - b.size * (big ? .66 : .56), t.w + 24, b.size * (big ? 1.2 : 1.1), 16); g.fill(); }
+    const spots = b.rows.flatMap((r, q) => { let x = 540 - b.len(r) / 2; return r.map(t => { const o = { x, w: t.w, q }; x += t.w + b.sp; return o; }); }), to = spots[now], was = spots[now - 1];
+    if (to && id !== 'xray') { const k = was && was.q === to.q ? ease((s.t - P[now].a + .06) / .17) : 1, x = was && k < 1 ? lerp(was.x, to.x, k) : to.x, w = was && k < 1 ? lerp(was.w, to.w, k) : to.w, cy = y + (to.q - (b.rows.length - 1) / 2) * lh, z = was && was.q === to.q ? 1 : pop((s.t - P[now].a + .06) / .18); g.save(); g.translate(x + w / 2, cy); g.scale(z, z); g.fillStyle = id === 'info' ? L.bad : L.mark ?? L.accent; g.beginPath(); g.roundRect(-w / 2 - 12, -b.size * (big ? .66 : .56), w + 24, b.size * (big ? 1.2 : 1.1), 16); g.fill(); g.restore(); }
+    b.rows.forEach((r, q) => { let x = 540 - b.len(r) / 2; const cy = y + (q - (b.rows.length - 1) / 2) * lh; for (const t of r) { const on = i === now, past = i <= now; i++;
       write(g, t.t, x + t.w / 2, cy + (id === 'story' ? 4 : 2), b.size, { scale: sc, color: on ? (id === 'xray' ? L.accent : id === 'info' ? '#fff' : L.ink) : id === 'xray' && !past ? '#eafcff88' : '#fff', stroke: on ? undefined : id === 'story' ? L.stroke : big ? '#000' : undefined, strokeW: big ? 16 : 16 }); x += t.w + b.sp; } }); });
 }
 

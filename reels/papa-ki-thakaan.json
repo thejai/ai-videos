@@ -1,0 +1,39 @@
+{
+  "made": "2026-12-29T09:30:00.000Z",
+  "topic": "Papa itne thake kyun rehte hain?",
+  "key_idea": "Lasting tiredness can be a sign of high blood sugar: get tested, then change food and walk after meals. A supplement is only an extra.",
+  "end_title": "Aaj papa ke saath *walk* karo",
+  "auto": { "look": "story", "voice": "Simran", "second": "Bunty" },
+  "product": { "name": "Sugar Support", "brand": "Four Atoms", "kind": "supplement", "fizzy": true, "image": "four-atoms-sugar-support/front.png", "link": "", "label": ["Karela, jamun aur methi extract", "Black currant flavour", "Paani mein ghulne wali tablet"], "claims": [], "cautions": ["Not for medicinal use", "Medical condition ya pregnancy mein pehle doctor se poochho"] },
+  "sources": [
+    { "id": "niddk", "title": "Symptoms & Causes of Diabetes", "publisher": "NIH NIDDK", "year": 2024, "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes" },
+    { "id": "cdc", "title": "Preventing Type 2 Diabetes", "publisher": "CDC", "year": 2024, "url": "https://www.cdc.gov/diabetes/prevention-type-2/index.html" },
+    { "id": "who", "title": "WHO calls on countries to reduce sugars intake among adults and children", "publisher": "WHO", "year": 2015, "url": "https://www.who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children" },
+    { "id": "reynolds", "title": "Advice to walk after meals is more effective for lowering postprandial glycaemia in type 2 diabetes than advice that does not specify timing", "publisher": "Diabetologia", "year": 2016, "url": "https://pubmed.ncbi.nlm.nih.gov/27747394/" }
+  ],
+  "facts": [
+    { "claim": "Fatigue is one of the common symptoms of diabetes, but tiredness has many causes and only a test can tell.", "sources": ["niddk"] },
+    { "claim": "A healthy diet and regular activity are the advised change for people at risk of type 2 diabetes.", "sources": ["cdc"] },
+    { "claim": "WHO advises to keep free sugars below 10% of daily energy.", "sources": ["who"] },
+    { "claim": "In adults with type 2 diabetes, 10 minutes of walking after each main meal lowered blood sugar after meals more than one 30 minute walk a day.", "sources": ["reynolds"] }
+  ],
+  "scenes": [
+    { "title": "Papa itne *thake* kyun?", "tag": { "text": "Problem", "tone": "bad" }, "visual": { "kind": "people", "place": "sofa", "cast": [ { "who": "papa", "act": "weak", "says": [1] }, { "who": "beti", "act": "worried", "says": [0] } ] },
+      "lines": [ { "say": "पापा बहुत कमज़ोर फ़ील कर रहे हैं।", "cap": "Papa bahut kamzor feel kar rahe hain.", "sfx": "boom" }, { "say": "बेटा, पूरे दिन थकान रहती है।", "cap": "Beta, poore din thakaan rehti hai.", "by": "second" } ] },
+    { "title": "Test mein *sugar zyada*", "tag": { "text": "Problem", "tone": "bad" }, "visual": { "kind": "vessel", "from": 0.2, "to": 0.95, "at": 0 }, "over": { "kind": "meter", "from": 0.3, "to": 0.9, "at": 0, "label": "Blood sugar" }, "source": "NIH NIDDK",
+      "lines": [ { "say": "टेस्ट कराया, तो शुगर बढ़ी हुई निकली।", "cap": "Test karaya, to sugar badhi hui nikli.", "sfx": "heartbeat" }, { "say": "ज़्यादा शुगर में, थकान हो सकती है।", "cap": "Zyada sugar mein, thakaan ho sakti hai." } ] },
+    { "title": "Pehle *thali* badli", "tag": { "text": "Step 1", "tone": "good" }, "visual": { "kind": "people", "place": "dining", "cast": [ { "who": "papa", "act": "eat" }, { "who": "mummy", "act": "talk" } ] }, "source": "CDC, WHO",
+      "lines": [ { "say": "मम्मी ने थाली बदली, सब्ज़ी दाल ज़्यादा, मीठा कम।", "cap": "Mummy ne thali badli, sabzi dal zyada, meetha kam.", "sfx": "pop" } ] },
+    { "title": "Khaane ke baad *walk*", "tag": { "text": "Step 2", "tone": "good" }, "visual": { "kind": "people", "place": "park", "cast": [ { "who": "papa", "act": "walk" }, { "who": "beti", "act": "walk" } ] }, "source": "Diabetologia 2016",
+      "lines": [ { "say": "खाने के बाद, दस मिनट की वॉक।", "cap": "Khaane ke baad, 10 minute ki walk.", "sfx": "ding" } ] },
+    { "title": "Routine mein *joda*", "tag": { "text": "Step 3", "tone": "cool" }, "visual": { "kind": "product", "act": "hero" },
+      "lines": [ { "say": "साथ में, शुगर सपोर्ट।", "cap": "Saath mein, Sugar Support.", "sfx": "whoosh" } ] },
+    { "title": "Dawa nahi, *routine*", "visual": { "kind": "people", "place": "sofa", "cast": [ { "who": "papa", "act": "slouch", "says": [0], "then": { "act": "chat", "at": 1 } }, { "who": "beti", "act": "talk", "says": [1] } ] },
+      "lines": [ { "say": "तो अब दवा बंद?", "cap": "To ab dawa band?", "by": "second" }, { "say": "नहीं पापा! ये दवा नहीं है, पहले डॉक्टर से पूछेंगे।", "cap": "Nahi papa! Ye dawa nahi hai, pehle doctor se poochhenge." } ] },
+    { "title": "Thakaan ko *ignore* mat karo", "visual": { "kind": "buddy", "cast": [ { "who": "heart", "act": "wave", "says": [0] }, { "who": "sugar", "act": "scared" } ] },
+      "lines": [ { "say": "थकान कई वजह से होती है, इसलिए टेस्ट ज़रूरी है।", "cap": "Thakaan kai wajah se hoti hai, isliye test zaroori hai." } ] },
+    { "title": "Ab *roz* ka routine", "visual": { "kind": "people", "place": "park", "cast": [ { "who": "beti", "act": "happy" }, { "who": "papa", "act": "talk", "says": [0] }, { "who": "mummy", "act": "happy" } ] },
+      "lines": [ { "say": "अब रोज़ वॉक, पूरी फ़ैमिली के साथ!", "cap": "Ab roz walk, poori family ke saath!", "by": "second", "sfx": "ding" } ] }
+  ],
+  "post": { "hook": "Papa har waqt thake rehte hain? Pehle ye dekho 👇", "value": "Thakaan ki wajah jaanne ke liye test karao. Phir thali badlo aur khaane ke baad 10 minute chalo. Routine mein hamara Four Atoms Sugar Support bhi hai.", "question": "Aapke ghar mein kaun sabse zyada thaka rehta hai?", "hashtags": "#papa #thakaan #bloodsugar #familyhealth #hinglish" }
+}
