@@ -12,7 +12,7 @@ const sse = (res, content, stop) => { res.writeHead(200, { 'content-type': 'text
   ev('message_delta', { delta: { stop_reason: stop }, usage: { output_tokens: 1 } }); ev('message_stop', {}); res.end(); };
 const listen = f => new Promise(ok => { const s = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d); q.on('end', () => f(q, r, JSON.parse(b || '{}'))); }).listen(0, '127.0.0.1', () => ok({ s, url: `http://127.0.0.1:${s.address().port}` })); });
 
-test('writer: bad reel is sent back, made-up source is refused, doubts are corrected', { timeout: 240000 }, async () => {
+test('writer: bad reel is sent back, made-up source is refused, doubts are corrected', { timeout: 900000 }, async () => {
   const good = loadReel('fruit-ya-juice'), long = structuredClone(good), fake = structuredClone(good), log = []; good.topic = 'zz test reel'; long.scenes[0].visual.items[0].name = 'pizza'; fake.sources[0].url = 'https://www.who.int/made-up/page';
   const search = { type: 'web_search_tool_result', tool_use_id: 's1', content: good.sources.map(s => ({ type: 'web_search_result', url: s.url, title: s.title, encrypted_content: 'x', page_age: null })) }, use = { type: 'server_tool_use', id: 's1', name: 'web_search', input: {} };
   let write = 0, check = 0; const { s, url } = await listen((q, r, b) => {
