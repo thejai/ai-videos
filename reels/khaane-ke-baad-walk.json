@@ -33,5 +33,5 @@
     { "title": "Dawa lete ho? *Pehle poochho*", "visual": { "kind": "person", "who": "aunty", "act": "think", "place": "dining" },
       "lines": [ { "say": "इंसुलिन या शुगर की दवा लेते हो, तो पहले डॉक्टर से पूछ लो।", "cap": "Insulin ya sugar ki dawa lete ho, to pehle doctor se poochh lo." } ] }
   ],
-  "post": { "hook": "Khaane ke baad seedha sofa? Pehle ye 10 minute dekho 👇", "value": "Khaane ke baad halki walk mein pairon ki muscles khoon ki sugar istemaal karti hain, isliye sugar kam badhti hai. Raat ke khaane se shuru karo.", "question": "Aap khaane ke baad kya karte ho: walk ya sofa? Comment mein batao.", "hashtags": "#bloodsugar #walking #healthtips #hinglish #diabetesawareness" }
+  "post": {"hook": "Khaane ke baad seedha sofa? Ye 10 minute dekho 👇", "value": "Khaane ke baad halki walk se sugar kam badhti hai. Raat ke khaane se shuru karo.", "question": "Use bhejo jo khaake seedha so jaata hai", "keywords": ["khaane ke baad", "walk", "sugar"], "hashtags": "#bloodsugar #walking #afterdinnerwalk #healthtips #hinglish"}
 }

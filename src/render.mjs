@@ -4,6 +4,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import { ROOT, OUT, config, LOOKS, productImage } from './paths.mjs';
+import { postText } from './caption.mjs';
 import { speak, secondVoice, captionWords, SR } from './voice.mjs';
 import { mix } from './sound.mjs';
 
@@ -68,5 +69,4 @@ export async function render(slug, reel, lookId, voice, progress = () => {}, fps
   } finally { await st.close(); }
   fs.rmSync(wav); fs.writeFileSync(path.join(dir, 'post.txt'), postText(reel)); fs.writeFileSync(path.join(dir, 'script.txt'), scriptText(reel)); progress(1); return { mp4, seconds: tl.seconds };
 }
-export const postText = r => { const c = config(), used = r.sources.map(s => `• ${s.title} (${s.publisher}, ${s.year}) ${s.url}`); return [r.series && `Day ${r.series.day}: ${r.series.name}`, r.post.hook, r.post.value, r.post.question, complete(r).end.disclaimer, 'Sources:\n' + used.join('\n'), r.product?.link ? `${r.product.name}: link bio mein` : '', c.handle, r.post.hashtags].filter(Boolean).join('\n\n') + '\n'; };
 export const scriptText = r => { const full = complete(r); return `${r.topic}\n\n` + full.scenes.map((s, i) => `Scene ${i + 1}${s.title ? ': ' + s.title.replace(/\*/g, '') : ''}\n` + s.lines.map(l => `  ${l.cap}\n  (${l.say})`).join('\n')).join('\n\n') + '\n\nFacts\n' + r.facts.map(f => `- ${f.claim}\n  ${r.sources.filter(s => f.sources.includes(s.id)).map(s => `${s.title}, ${s.publisher} ${s.year}: ${s.url}`).join('\n  ')}`).join('\n') + '\n'; };

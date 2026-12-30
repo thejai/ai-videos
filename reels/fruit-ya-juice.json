@@ -29,5 +29,5 @@
     { "title": "Diabetes hai? *Doctor se poochho*", "visual": { "kind": "person", "who": "woman", "act": "talk", "place": "dining" },
       "lines": [ { "say": "तो फल चबाकर खाओ। डायबिटीज़ है, तो कितना खाना है, डॉक्टर से पूछो।", "cap": "To fruit chabakar khao. Diabetes hai, to kitna khaana hai, doctor se poochho." } ] }
   ],
-  "post": { "hook": "Fruit aur juice ek hi baat hai? Nahi! 🍊", "value": "Juice mein sugar rehti hai, fiber zyadatar nikal jaata hai. Isliye roz ke liye poora fruit behtar hai, juice kabhi kabhi.", "question": "Aap ka favourite fruit kaunsa hai?", "hashtags": "#foodmyths #fruitjuice #healthyeating #hinglish #sugar" }
+  "post": {"hook": "Fruit ya juice: roz ke liye kya behtar? 🍊", "value": "Juice mein sugar rehti hai, fiber zyadatar nikal jaata hai. Roz poora fruit khao.", "question": "Tum kya lete ho: fruit ya juice?", "keywords": ["fruit ya juice", "juice", "fiber"], "hashtags": "#fruitjuice #foodmyths #sugar #healthyeating #hinglish"}
 }

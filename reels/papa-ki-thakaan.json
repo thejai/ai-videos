@@ -35,5 +35,5 @@
     { "title": "Ab *roz* ka routine", "visual": { "kind": "people", "place": "park", "cast": [ { "who": "beti", "act": "happy" }, { "who": "papa", "act": "talk", "says": [0] }, { "who": "mummy", "act": "happy" } ] },
       "lines": [ { "say": "अब रोज़ वॉक, पूरी फ़ैमिली के साथ!", "cap": "Ab roz walk, poori family ke saath!", "by": "second", "sfx": "ding" } ] }
   ],
-  "post": { "hook": "Papa har waqt thake rehte hain? Pehle ye dekho 👇", "value": "Thakaan ki wajah jaanne ke liye test karao. Phir thali badlo aur khaane ke baad 10 minute chalo. Routine mein hamara Four Atoms Sugar Support bhi hai.", "question": "Aapke ghar mein kaun sabse zyada thaka rehta hai?", "hashtags": "#papa #thakaan #bloodsugar #familyhealth #hinglish" }
+  "post": {"hook": "Papa har waqt thake rehte hain? Ye dekho 👇", "value": "Thakaan ki kai wajah hoti hain. Pehle test, phir sahi thali aur roz walk.", "question": "Bhai behen ko bhejo, papa ka test yaad dilao", "keywords": ["thakaan", "papa", "walk"], "hashtags": "#thakaan #bloodsugar #papa #familyhealth #hinglish"}
 }

@@ -30,5 +30,5 @@
     { "title": "Liver ko *khush* rakho", "visual": { "kind": "buddy", "place": "park", "cast": [ { "who": "liver", "act": "happy", "name": "Liver" }, { "who": "water", "act": "wave", "name": "Paani" } ] },
       "lines": [ { "say": "तो महँगे डिटॉक्स जूस की जगह, सादा खाना और पानी चुनो।", "cap": "To mehnge detox juice ki jagah, saada khaana aur paani chuno.", "sfx": "ding" } ] }
   ],
-  "post": { "hook": "Detox juice peete ho? Pehle liver ki baat suno 😄", "value": "Liver aur kidney roz khoon saaf karte hain. Detox diet se toxin nikalne ka pakka saboot nahi mila.", "question": "Aapne kabhi detox juice try kiya?", "hashtags": "#detoxmyth #liver #kidney #healthfacts #hinglish" }
+  "post": {"hook": "Detox juice peete ho? Pehle liver ki suno 😄", "value": "Liver aur kidney roz khoon saaf karte hain. Detox diet ka pakka saboot nahi mila.", "question": "Us dost ko bhejo jo har Monday detox karta hai", "keywords": ["detox juice", "liver", "detox diet"], "hashtags": "#detoxjuice #liverhealth #foodmyths #healthtips #hinglish"}
 }

@@ -1,8 +1,8 @@
 // Daily posting: which reel goes out when. A reel is only ever posted if the owner put it into the plan (or pressed "Post now").
 import fs from 'node:fs';
 import path from 'node:path';
-import { OUT, config, loadReel, readOwn, writeOwn } from './paths.mjs';
-import { postText, complete } from './render.mjs';
+import { OUT, loadReel, readOwn, writeOwn } from './paths.mjs';
+import { postText } from './caption.mjs';
 import { publish, findPost, IgError } from './instagram.mjs';
 
 const IST = 5.5 * 36e5, MIN = 6e4;
@@ -14,14 +14,12 @@ export const fromIst = s => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s) ? Date.parse(s
 /** The next posting time that no other reel has taken. */
 export function nextSlot(times, taken, now = Date.now()) { const used = new Set(taken); for (let d = 0; d < 400; d++) { const day = new Date(now + IST + d * 864e5).toISOString().slice(0, 10); for (const t of [...times].sort()) { const at = fromIst(`${day}T${t}`); if (at > now + 5 * MIN && !used.has(at)) return at; } } return null; }
 export const taken = but => Object.entries(meta()).flatMap(([k, m]) => k !== but && m.plan && m.status !== 'posted' ? [m.plan.at] : []);
-/** Instagram allows 2,200 characters: a long caption keeps short sources instead of full ones. */
-export function caption(reel) { const full = postText(reel).trim(); if (full.length <= 2200) return full; const short = [reel.series && `Day ${reel.series.day}: ${reel.series.name}`, reel.post.hook, reel.post.value, reel.post.question, complete(reel).end.disclaimer, 'Sources: ' + reel.sources.map(s => `${s.publisher} ${s.year}`).join(', '), config().handle, reel.post.hashtags].filter(Boolean).join('\n\n'); return short.slice(0, 2200); }
 
 const busy = new Set(); export const posting = slug => busy.has(slug);
 const done = (slug, link) => setMeta(slug, { status: 'posted', postedAt: Date.now(), plan: undefined, post: { state: 'posted', link } });
 export async function post(slug, look, wait) {
   const ig = readOwn('instagram'); if (!ig.token) throw new Error('Instagram is not connected'); if (busy.has(slug)) throw new Error('This reel is being posted right now'); if (meta()[slug]?.status === 'posted') throw new Error('This reel is already posted');
-  const file = video(slug, look); if (!fs.existsSync(file)) throw new Error('This video does not exist any more'); busy.add(slug); const text = caption(loadReel(slug)), old = meta()[slug]?.post, tries = (old?.state === 'failed' ? old.tries || 0 : 0) + 1, since = Date.now(); let sent = false; setMeta(slug, { post: { state: 'posting', tries, since } });
+  const file = video(slug, look); if (!fs.existsSync(file)) throw new Error('This video does not exist any more'); busy.add(slug); const text = postText(loadReel(slug)).trim(), old = meta()[slug]?.post, tries = (old?.state === 'failed' ? old.tries || 0 : 0) + 1, since = Date.now(); let sent = false; setMeta(slug, { post: { state: 'posting', tries, since } });
   try { const { link } = await publish(ig, fs.readFileSync(file), text, () => { sent = true; setMeta(slug, { post: { state: 'sending', tries, since } }); }, wait); done(slug, link); }
   catch (e) {
     // no answer to the last step: look whether the post is there before anyone tries again, so that nothing is posted twice

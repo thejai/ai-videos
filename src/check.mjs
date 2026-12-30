@@ -78,10 +78,21 @@ export function problems(r) {
   const caps = r.scenes.flatMap(s => (s?.lines || []).map(l => l?.cap || '')).join(' '); no(RISK.test(text) && !/doctor/i.test(caps), 'the topic touches an illness or medicine: one line must say who should ask a doctor');
   return bad;
 }
+const EMPTY = /^#(viral\w*|fyp\w*|foryou\w*|trending\w*|explore\w*|instagood|reels?|insta\w*|follow\w*|like\w*)$|cure|ilaaj|treatment|guarantee/i, plain = s => bare(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** The Instagram caption: short, findable, and Instagram's limit of 5 hashtags. */
+export function postProblems(r) {
+  const p = r?.post ?? {}, bad = [], no = (c, m) => c && bad.push(m), T = k => typeof p[k] === 'string' ? p[k].trim() : '', all = ['hook', 'value', 'question'].map(T).join(' ');
+  for (const [k, max] of [['hook', 60], ['value', 110], ['question', 60]]) { no(!T(k), `post.${k} is missing`); no([...T(k)].length > max, `post.${k} has ${[...T(k)].length} characters, at most ${max}`); } no(/[\u0900-\u097f]/.test(all), 'the caption uses Roman letters');
+  const tags = T('hashtags').split(/\s+/).filter(Boolean); no(tags.length < 3 || tags.length > 5, 'post.hashtags: 3 to 5 hashtags'); no(new Set(tags.map(t => t.toLowerCase())).size < tags.length, 'post.hashtags: one stands there twice'); for (const t of tags) { no(!/^#[a-z0-9_]{3,30}$/i.test(t), `"${t}" is no hashtag`); no(EMPTY.test(t), `"${t}" says nothing about the topic or promises a cure`); }
+  const K = (Array.isArray(p.keywords) ? p.keywords : []).map(plain).filter(Boolean), has = (s, k) => ` ${plain(s)} `.includes(` ${k} `), reel = (r?.scenes ?? []).flatMap(s => [s?.title, ...(s?.lines ?? []).map(l => l?.cap)]); no(K.length < 2 || K.length > 4 || K.some(k => k.split(' ').length > 4), 'post.keywords: 2 to 4 phrases of 1 to 4 words'); no(K.length && !K.some(k => has(T('hook') + ' ' + T('value'), k)), 'one of post.keywords must stand word for word in post.hook or post.value'); no(K.length && !K.some(k => reel.some(s => has(s, k))), 'one of post.keywords must stand word for word in a title or cap of the reel');
+  if (r?.product) { no(all.toLowerCase().includes(String(r.product.name).toLowerCase()), 'leave the product out of the caption, its line is added by the program'); const m = all.match(PROMISE); no(m, `"${m?.[0]}" sounds like a promise for the product`); }
+  return bad;
+}
 /** The way reels are told now. Only new scripts must follow it, older reels stay as they are. */
 export function style(r) {
   const bad = [], no = (c, m) => c && bad.push(m), S = Array.isArray(r?.scenes) ? r.scenes : [], c = config(), names = c.voices.map(v => v.name);
   no(!c.looks[r?.auto?.look], 'auto.look must be one of ' + Object.keys(c.looks).join(', ')); no(!names.includes(r?.auto?.voice), 'auto.voice must be one of ' + names.join(', ')); no(S.some(s => s?.lines?.some(l => l?.by)) && (!names.includes(r?.auto?.second) || r.auto.second === r.auto.voice), 'auto.second must be another voice than auto.voice');
+  bad.push(...postProblems(r)); no((S[0]?.lines?.[0]?.cap ?? '').trim().split(/\s+/).length > 10, 'the first line decides who stays: at most 10 words');
   const who = new Set(S.flatMap(s => s?.visual?.cast?.map(c => c.who) ?? [s?.visual?.who]).filter(Boolean)); no(who.size < 2, 'use at least 2 different characters in the reel'); no(S.filter(s => ['people', 'person', 'buddy'].includes(s?.visual?.kind)).length < Math.ceil(S.length / 2), 'at least half of the scenes need characters');
   if (r?.product) { const at = S.flatMap((s, i) => s?.visual?.kind === 'product' || s?.visual?.product === true ? [i] : []), p = S[at[0]], w = (p?.lines ?? []).map(l => l.cap).join(' ').trim().split(/\s+/).length;
     no(at.length !== 1, 'the product is shown in exactly one scene'); no(p && (p.lines.length !== 1 || w > 6), 'the product scene lasts 1 to 2 seconds: one line of at most 6 words'); no(at.length === 1 && S.length - 1 - at[0] < 2, 'the story must go on after the product: at least 2 more scenes'); const short = r.product.name.toLowerCase().split(' ')[0], n = S.filter((s, i) => i !== at[0] && s.lines?.some(l => l?.cap?.toLowerCase().includes(r.product.name.toLowerCase()))).length; no(n > 0, `say the name of the product only in its own scene (${short}...)`); }

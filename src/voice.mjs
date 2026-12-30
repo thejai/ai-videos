@@ -2,6 +2,7 @@
 // every letter. The take is cut into lines at the quietest moment, and the captions use the real time of each word.
 import fs from 'node:fs';
 import path from 'node:path';
+import { left, spend, tooMuch, voiceCost, SMALL_VOICE } from './cost.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { CACHE, ROOT, config } from './paths.mjs';
@@ -51,12 +52,22 @@ export function cutTake(x, al, lines) {
 /** When only the length of a line is known: words share it by their length. */
 const spread = (t, a, b) => { const w = t.split(' '), n = w.reduce((s, x) => s + x.length + 1.5, 0); let c = 0; return w.map(x => { const q = { a: a + (b - a) * c / n }; c += x.length + 1.5; q.b = a + (b - a) * c / n; return q; }); };
 
+const tight = lines => lines.map(t => close(t.trim().replace(/\s+/g, ' ')));
+/** One request to ElevenLabs and the file that keeps its answer. */
+const take = (L, voice, model) => { const { model: _, ...settings } = config().voice, body = { text: L.join(' '), model_id: model, voice_settings: { ...settings, use_speaker_boost: true } }; return { body, file: path.join(CACHE, `el-${sha([voice, body])}.json`) }; };
+/** The good voice model if what is not recorded yet fits into the cost limit, else the one for half the price, for the whole reel. */
+function pick(lines, voice, second, by) {
+  const good = config().voice.model; if (['silent', 'local', 'local2'].includes(voice)) return good; const runs = []; tight(lines).forEach((t, i) => { const who = second && by[i] ? second : voice; runs.at(-1)?.who === who ? runs.at(-1).L.push(t) : runs.push({ who, L: [t] }); });
+  const cost = m => runs.reduce((s, r) => { const { body, file } = take(r.L, r.who, m); return s + (fs.existsSync(file) ? 0 : voiceCost(body.text.length, m)); }, 0); return cost(good) <= left() ? good : SMALL_VOICE;
+}
+
 /** lines: spoken text of every line -> [{pcm, words: [{a, b}]}]. voice: an ElevenLabs voice id, "local" or "silent". */
-export async function speak(lines, voice, second = null, by = []) {
+export async function speak(lines, voice, second = null, by = [], model = null) {
+  model ??= pick(lines, voice, second, by);
   if (second && by.some(Boolean)) {   // a talk: neighbouring lines of one speaker are still one take
-    const out = []; for (let i = 0; i < lines.length;) { let j = i; while (j < lines.length && !!by[j] === !!by[i]) j++; out.push(...await speak(lines.slice(i, j), by[i] ? second : voice)); i = j; } return out;
+    const out = []; for (let i = 0; i < lines.length;) { let j = i; while (j < lines.length && !!by[j] === !!by[i]) j++; out.push(...await speak(lines.slice(i, j), by[i] ? second : voice, null, [], model)); i = j; } return out;
   }
-  const v = config().voice, L = lines.map(t => close(t.trim().replace(/\s+/g, ' ')));
+  const v = config().voice, L = tight(lines);
   if (voice === 'silent') return L.map(t => { const d = Math.max(.7, t.length * .072 / v.speed); return { pcm: new Float32Array(d * SR | 0), words: spread(t, .05, d - .1) }; });
   fs.mkdirSync(CACHE, { recursive: true });
   if (voice === 'local' || voice === 'local2') {
@@ -64,8 +75,8 @@ export async function speak(lines, voice, second = null, by = []) {
     if (!fs.existsSync(path.join(dir, 'done'))) { if (!home) throw new Error('The free test voice needs LOCAL_VOICE_DIR, see README'); fs.mkdirSync(dir, { recursive: true }); await new Promise((ok, no) => { const p = spawn(path.join(home, 'venv/bin/python'), [path.join(ROOT, 'tools/localvoice.py'), home, dir, String(v.speed), voice === 'local2' ? '33' : '31'], { stdio: ['pipe', 'ignore', 'pipe'] }); let err = ''; p.stderr.on('data', d => err += d); p.on('error', no); p.on('close', c => c ? no(new Error('Local voice failed: ' + err.slice(-400))) : ok()); p.stdin.on('error', () => {}).end(JSON.stringify(L)); }); fs.writeFileSync(path.join(dir, 'done'), ''); }
     return L.map((t, i) => { const x = decode(fs.readFileSync(path.join(dir, i + '.wav'))), r = tidy(x, [], gainOf(x)); return { pcm: r.pcm, words: spread(t, .02, r.pcm.length / SR - .07) }; });
   }
-  const { model, ...settings } = v, body = { text: L.join(' '), model_id: model, voice_settings: { ...settings, use_speaker_boost: true } }, file = path.join(CACHE, `el-${sha([voice, body])}.json`);
-  if (!fs.existsSync(file)) { const got = await ask(voice, body); if (!got.audio_base64 || !got.alignment?.characters?.length) throw new Error('ElevenLabs sent no word timing'); fs.writeFileSync(file + '.tmp', JSON.stringify(got)); fs.renameSync(file + '.tmp', file); }
+  const { body, file } = take(L, voice, model);
+  if (!fs.existsSync(file)) { const cost = voiceCost(body.text.length, model); if (cost > left()) throw tooMuch('Recording the voice'); const got = await ask(voice, body); spend(cost); if (!got.audio_base64 || !got.alignment?.characters?.length) throw new Error('ElevenLabs sent no word timing'); fs.writeFileSync(file + '.tmp', JSON.stringify(got)); fs.renameSync(file + '.tmp', file); }
   const got = JSON.parse(fs.readFileSync(file, 'utf8'));   // kept: rendering again, or in another look, costs nothing
   return cutTake(decode(Buffer.from(got.audio_base64, 'base64')), got.alignment, L);
 }

@@ -10,7 +10,7 @@ npm install
 npm start                # http://localhost:4600 kholo, phir Settings mein keys daalo
 ```
 
-- **Claude key** (`ANTHROPIC_API_KEY`): nayi script, fact check aur ideas ke liye. Apne computer par key ki jagah `ant auth login` bhi chalega ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
+- **Claude key** (`ANTHROPIC_API_KEY`): nayi script, fact check aur ideas ke liye. Apne computer par key ki jagah `ant auth login` bhi chalega ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Sonnet script likhta aur jaanchta hai, sasta Haiku pages padhta hai. Badalna ho to `CLAUDE_MODEL` aur `CLAUDE_READ_MODEL`.
 - **ElevenLabs key** (`ELEVENLABS_API_KEY`): voice ke liye. Ek reel mein lagbhag 700 se 900 letters lagte hain. Wahi script dobara, ya doosre look mein, banane par voice ka paisa dobara nahi lagta.
 - Keys kabhi chat ya GitHub mein mat daalo.
 
@@ -23,13 +23,13 @@ npm start                # http://localhost:4600 kholo, phir Settings mein keys 
 - **Products**: ek baar padha hua product, dobara link ke bina
 - **Library**: saari reels, Draft / Ready / Posted, script badlo, video banao, download ya delete karo
 - **Calendar / Activity**: kis din kya bana aur post hua, kya fail hua
-- **Settings**: Claude aur ElevenLabs keys, page ka naam, disclaimer, voices
+- **Settings**: Claude aur ElevenLabs keys, page ka naam, disclaimer, voices, ek reel ka maximum kharcha
 
 ## Ek reel kaise banti hai
-1. Claude web par WHO, ICMR, NIH, journals jaise sources dhoondta aur padhta hai, phir script aur scenes likhta hai.
+1. Claude web par WHO, ICMR, NIH, journals jaise sources dhoondta aur padhta hai aur har fact ke saath source ka asli sentence copy karta hai. Program check karta hai ki woh sentence page par sach mein hai. Phir script aur scenes sirf inhi facts se likhe jaate hain.
 2. Program check karta hai: har fact ka source, ilaaj ke jhoothe vaade, dawa ki dose, doctor wali line, lambai.
 3. Reel sab looks mein draw hoti hai. Text kate, ek doosre par chadhe, ya picture khaali ho to Claude ko wapas jaata hai.
-4. Doosra Claude, jisne pehle wale ka kaam nahi dekha, har fact dobara web par check karta hai. Jo shak bachta hai woh reel ke upar dikhta hai.
+4. Alag Claude call, jisne likhne ka kaam nahi dekha, har line ko source ke sentence se milata hai. Jo shak bachta hai woh reel ke upar dikhta hai.
 5. Tum script dekho, badlo, look aur voice chuno, video banao.
 
 **Post karne se pehle facts khud bhi padho.** Dono checks AI ke hain, doctor ke nahi.
@@ -74,6 +74,10 @@ Sab kuch `out/<reel>/` mein aata hai: video, `script.txt` (sources ke saath) aur
 | Captions, cards, graph | `engine/overlay.js` |
 | Looks ke rang aur light | `engine/look.js` |
 | Safety checks | `src/check.mjs` |
+
+## Kharcha: ek reel par limit
+
+Har reel par ₹30 ki limit hai (Settings mein badlo; dollar rate aur voice ka daam `config.json` mein). Program har paid step se pehle hisaab karta hai aur limit paar karne wala step nahi chalata. Script ke waqt voice ke paise alag rakhe jaate hain; kam bache to ElevenLabs ka aadhe daam wala model lagta hai. Hisaab list price se hai, tax ke bina, isliye bill thoda alag ho sakta hai.
 
 ## Bina key ke test
 Voice `silent` sirf music deti hai. Muft test voice (Kokoro, Hindi, robot jaisi): ek folder mein [kokoro-multi-lang-v1_0](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) kholo, usi mein `python3 -m venv venv && venv/bin/pip install "sherpa-onnx<2" numpy` chalao, aur `LOCAL_VOICE_DIR` mein us folder ka path do.
